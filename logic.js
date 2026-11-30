@@ -32,12 +32,11 @@
     water.comfort = WATER_COMFORT_L * DAYS * people;
 
     var food = [
-      { key: "protein", name: "Tinned fish, meat or beans", qty: DAYS * people, unit: "tins",
-        note: "One per person per day. Ring-pull lids save hunting for the opener." },
-      { key: "meals", name: "Tinned meals that are fine eaten cold",
+      { key: "protein", name: "Tinned fish, beans or pulses", qty: DAYS * people, unit: "tins",
+        note: "One per person per day. Mix fish and beans. Ring-pull lids save hunting for the opener." },
+      { key: "meals", name: "Ready-to-eat tinned meals",
         qty: DAYS * people, unit: "tins",
-        note: gasHob ? "Chilli, curry, pasta, rice pudding. You may be able to warm them on a gas hob, but do not count on it."
-                     : "Your hob is electric, so everything must be fine unheated: beans, chickpeas, rice pudding, cold pasta meals." },
+        note: "Choose ones whose label says ready to eat, with no heating needed: tuna or bean salads, rice pudding, tinned pasta salads. Buy several kinds." },
       { key: "fruitveg", name: "Tinned fruit and vegetables", qty: DAYS * people, unit: "tins",
         note: "Fruit in juice doubles as a drink." },
       { key: "bars", name: "Cereal bars or flapjacks", qty: 2 * DAYS * people, unit: "bars",
@@ -62,12 +61,18 @@
       { key: "firstaid", name: "First aid kit", qty: 1, unit: "", note: "Plasters, dressings, antiseptic wipes, pain relief you already use." },
       { key: "opener", name: "Manual tin opener", qty: 1, unit: "", note: "The item most people forget." },
       { key: "blanket", name: "Warm blanket", qty: people, unit: "", note: "One each, kept with the kit and not on a bed." },
-      { key: "hygiene", name: "Hand sanitiser, wet wipes and bin bags", qty: long ? 2 : 1, unit: "set", note: "For when you are saving water." }
+      { key: "hygiene", name: "Hand sanitiser, body wipes and bin bags", qty: long ? 2 : 1, unit: "set", note: "For when soap and water are not possible. Body wipes are for skin; they are not surface wipes." }
     ];
+    kit.push({ key: "soap", name: "Bar soap", qty: 1, unit: "pack", note: "Soap and water beats hand sanitiser. One shared bowl of soapy water does the whole household." });
+    kit.push({ key: "thermo", name: "Fridge thermometer", qty: 1, unit: "", note: "Food safety goes by temperature, not by guesswork. Put it in the fridge today." });
+    kit.push({ key: "coolbox", name: "Cool box and ice packs", qty: 1, unit: "set", note: "Keep the ice packs in the freezer from now on. For medicines, baby milk and the food you most want to save." });
+    kit.push({ key: "cables", name: "Spare phone charging cables", qty: 1, unit: "pack", note: "A power bank is useless without the right lead. Check which port each phone uses." });
+    if (gasHob) kit.push({ key: "coalarm", name: "Carbon monoxide alarm (BS EN 50291)", qty: 1, unit: "", note: "Essential if you will light a gas hob by hand. Skip it only if you already have a working one." });
+    if (long) kit.push({ key: "liners", name: "Heavy-duty bags for the toilet plan, 20 or more", qty: 2, unit: "packs", note: "With cat litter, for when the sewers are not working." });
     kit.push({ key: "loo", name: "Toilet roll, large pack", qty: long ? 2 : 1, unit: "", note: "Easy to forget, and shops may be shut." });
     kit.push({ key: "fireblanket", name: "Fire blanket", qty: 1, unit: "", note: "Torches, matches and cold hands raise the risk of a kitchen fire, and help may be slower to arrive." });
     if (long) {
-      kit.push({ key: "container", name: "Water container, 10 litres, food-grade", qty: 2, unit: "", note: "Fill from the tap in the first hour, while it still runs." });
+      kit.push({ key: "container", name: "Water container, 10 litres, food-grade", qty: 2, unit: "", note: "Empty until you fill them, so they are not counted in your stored water. Fill in the first hour if the tap still runs." });
       kit.push({ key: "tablets", name: "Water purification tablets", qty: 1, unit: "pack", note: "A last resort for tap water you are unsure of. Follow the packet exactly." });
       kit.push({ key: "litter", name: "Cat litter, one bag", qty: 1, unit: "", note: "For the toilet plan if the water stops." });
     }
@@ -79,7 +84,7 @@
       note: "Label each box with what is inside and the date to check it." });
     if (gasHob) {
       kit.push({ key: "matches", name: "Matches or a gas lighter", qty: 1, unit: "box", note: "A gas hob ring can often be lit by hand in a power cut. The oven will not work." });
-      kit.push({ key: "hwb", name: "Hot water bottle", qty: people, unit: "", note: "Only useful if your hob still lights." });
+      kit.push({ key: "hwb", name: "Hot water bottle", qty: people, unit: "", note: "Only useful if your hob still lights. Check each one for cracks before use." });
     }
 
     var extras = [];

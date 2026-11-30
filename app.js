@@ -11,12 +11,15 @@
     showCost: false,          // true once real products and prices are chosen
     stationUrl: "",           // brand affiliate link for a power station
     // One Amazon product code (ASIN) per list item. Empty ones are left out of the basket.
-    asins: { water: "B0DLP2LW2H", water5: "B0H367T3LR", protein: "B0CB1SGMM2", meals: "B001IYOLCU", fruitveg: "B005HI81JC", bars: "B0077PQGLS", crackers: "B000MMZ9EI", milk: "B0F39KY6JN", spread: "B0FMH2RDVG", tea: "B015J4XWBU",
+    asins: { water: "B0DLP2LW2H", water5: "B0H367T3LR", protein: ["B0CB1SGMM2", "B07NVDFFR3"], meals: "B07DFJY7HC", fruitveg: "B005HI81JC", bars: "B0077PQGLS", crackers: "B000MMZ9EI", milk: "B0F39KY6JN", spread: "B0FMH2RDVG", tea: "B015J4XWBU",
              torch: "B07MHX3TJL", headtorch: "B08CXZBGPB", lantern: "B0DQGDV1VX", batteries: "B094D3K2W9", radio: "B00WIF2T7C", bank: "B0FFM4BY6C", firstaid: "B07431BT96", opener: "B0D8R9QRWL", blanket: "B0DNQ7K8S1",
-             hygiene: ["B019FC10OI", "B0F79PD6X8", "B0829BFQ4Z"], matches: "B0BW4ZLQPL", hwb: "B0CP5F2FLS", nappies: "", babywipes: "B0FFTNGFM9", box: "B00DTVXGGW", labels: "B0GSQSQCLZ",
-             docs: "B0GT8SHHV1", loo: "B0FH76MH6Y", fireblanket: "B07R8HZLGL", container: "B0HP7ZS616", tablets: "B0BT4YGHYS", litter: "B014PCXKNW" },
+             hygiene: ["B019FC10OI", "B07MK1WS7Z", "B0829BFQ4Z"], matches: "B0BW4ZLQPL", hwb: "B0CP5F2FLS", nappies: "", babywipes: "B0FFTNGFM9", box: "B00DTVXGGW", labels: "B0GSQSQCLZ",
+             docs: "B0GT8SHHV1", loo: "B0FH76MH6Y", fireblanket: "B07R8HZLGL", container: "B0HP7ZS616", tablets: "B0BT4YGHYS", litter: "B014PCXKNW",
+             soap: "B00B4RA04Y", thermo: "B08P3654HV", coolbox: ["B08126BF1M", "B07CHWHPR4"], cables: "B0F2MZR7Q9", coalarm: "B0CKWGSX22", liners: "B097C9JRXG" },
+    // Food lines listed here share their quantity between the products; other multi-product lines add one of each.
+    split: { protein: true },
     // How many of our units one Amazon pack holds, so the basket asks for packs, not units.
-    pack: { water: 6, water5: 3, protein: 4, fruitveg: 12, torch: 2, headtorch: 2, batteries: 4, milk: 6, bars: 18, container: 2, babywipes: 18 },
+    pack: { water: 6, water5: 3, B0CB1SGMM2: 4, fruitveg: 12, torch: 2, headtorch: 2, batteries: 4, milk: 6, bars: 18, container: 2, babywipes: 18 },
     // GUIDE PRICES IN POUNDS. Placeholders estimated by the builder, not checked against Amazon. Replace when products are chosen.
     guide: { water: 0.7, water5: 1.8, protein: 1.1, meals: 1.5, fruitveg: 0.9, bars: 0.35, crackers: 1.3, milk: 1.3, spread: 2.2, tea: 2.5,
              torch: 8, lantern: 12, batteries: 4, radio: 20, bank: 18, firstaid: 10, opener: 4, blanket: 9,
@@ -25,7 +28,7 @@
   };
 
   var AREA = { protein: "food", meals: "food", fruitveg: "food", bars: "food", crackers: "food", milk: "food", spread: "food", tea: "food", opener: "food",
-               torch: "light", headtorch: "light", lantern: "light", loo: "care", fireblanket: "care", container: "store", docs: "store", tablets: "care", litter: "care", batteries: "light", radio: "light", bank: "light",
+               torch: "light", headtorch: "light", lantern: "light", cables: "light", loo: "care", fireblanket: "care", soap: "care", coalarm: "care", thermo: "food", coolbox: "food", liners: "care", container: "store", docs: "store", tablets: "care", litter: "care", batteries: "light", radio: "light", bank: "light",
                blanket: "warm", hwb: "warm", matches: "warm", firstaid: "care", hygiene: "care", box: "store", labels: "store" };
   var FOOD_KEYS = ["protein", "meals", "fruitveg", "bars", "crackers", "milk", "spread", "tea"];
 
@@ -142,15 +145,16 @@
   }
   // Amazon's add-to-basket link shows at most 25 products, so longer lists are split and the most important go first.
   var PRIORITY = ["water", "water5", "protein", "meals", "fruitveg", "bars", "crackers", "milk", "torch", "headtorch", "lantern", "batteries", "radio", "bank",
-                  "firstaid", "opener", "blanket", "loo", "hygiene", "fireblanket", "box", "docs", "labels", "container", "nappies", "babywipes", "hwb", "tablets", "litter", "spread", "matches", "tea"];
+                  "firstaid", "coalarm", "opener", "blanket", "loo", "hygiene", "soap", "fireblanket", "thermo", "cables", "box", "docs", "labels", "container", "liners", "litter", "nappies", "babywipes", "coolbox", "hwb", "tablets", "spread", "matches", "tea"];
   var LINK_MAX = 25;
   function basketUrls(items) {
     var out = [];
     items.filter(function (i) { return i.qty; }).slice().sort(function (x, y) {
       var a = PRIORITY.indexOf(x.key), b = PRIORITY.indexOf(y.key); return (a < 0 ? 99 : a) - (b < 0 ? 99 : b);
     }).forEach(function (i) {
-      var q = Math.ceil(i.qty / (CONFIG.pack[i.key] || 1));
-      [].concat(CONFIG.asins[i.key] || []).forEach(function (a) { out.push({ asin: a, qty: q }); });
+      var list = [].concat(CONFIG.asins[i.key] || []);
+      var each = CONFIG.split[i.key] && list.length > 1 ? Math.ceil(i.qty / list.length) : i.qty;
+      list.forEach(function (a) { out.push({ asin: a, qty: Math.ceil(each / (CONFIG.pack[a] || CONFIG.pack[i.key] || 1)) }); });
     });
     var urls = [];
     for (var n = 0; n < out.length; n += LINK_MAX) urls.push({ url: window.ThreeDays.buildBasketUrl(CONFIG.amazonTag, out.slice(n, n + LINK_MAX)), count: Math.min(LINK_MAX, out.length - n) });
@@ -159,7 +163,7 @@
   function basketUrl(items) { var u = basketUrls(items); return u.length ? u[0].url : null; }
   function leftOut(items) {
     var names = items.filter(function (i) { return i.qty !== 0 && !(CONFIG.asins[i.key] && CONFIG.asins[i.key].length); }).map(function (i) { return (i.name || "").toLowerCase(); }).filter(Boolean);
-    return names.length ? '<p class="small"><strong>Not in the basket:</strong> ' + names.join(", ") + ". Add these to your usual food shop.</p>" : "";
+    return names.length ? '<p class="small"><strong>Not in the basket:</strong> ' + names.join(", ") + ". Buy these separately.</p>" : "";
   }
   function basketBtn(label, items) {
     var u = basketUrls(items);
@@ -199,6 +203,29 @@
         : "<p>Only 13% of people told the government's survey they were prepared, so you are ahead. Check your quantities against the package below.</p>") + "</div>";
   }
 
+  function leaveBox() {
+    return '<div class="leave"><h3>Leave or get help now if</h3><ul>' +
+      "<li>there is fire, a smell of gas, or several people feel sick, dizzy or have a headache at once (possible carbon monoxide): get outside, then call 999</li>" +
+      "<li>the emergency services, your council or the radio tell your area to move</li>" +
+      "<li>a medical device someone depends on is running out of power</li>" +
+      "<li>someone is confused, slurring, very sleepy or cannot be warmed</li>" +
+      "<li>you will run out of safe drinking water before more can reach you</li>" +
+      "<li>you cannot keep the toilet and hands clean</li></ul>" +
+      "<p>Check this list every morning, starting on day one. Do not wait for the last bottle or the last battery.</p></div>";
+  }
+  function safetyCard() {
+    return '<div class="card stack"><h2>Safety essentials, free for everyone</h2>' + leaveBox() + '<ul class="plainlist">' +
+      "<li><b>Report a power cut on 105.</b> In an emergency call 999 or 112 from any mobile.</li>" +
+      "<li><b>Torches, not candles.</b></li>" +
+      "<li><b>Never bring a barbecue, camping stove or generator indoors.</b> They give off carbon monoxide, which you cannot see or smell.</li>" +
+      "<li><b>Fridge:</b> keep the door shut. It stays cold for about four hours. Above 8°C, chilled food such as cooked meat, fish and dairy should be eaten within four hours or thrown away.</li>" +
+      "<li><b>Water:</b> cold tap water is safe to drink while it still flows normally. Bottled water is your reserve.</li>" +
+      "<li><b>Toilets:</b> if the sewers are not working, do not flush. Use strong bags in the toilet bowl, seal them, and put them in an outside bin.</li>" +
+      "<li><b>Hands:</b> soap and water first. Sanitiser only when there is nothing else.</li>" +
+      "<li><b>Medical equipment that needs power:</b> agree a backup plan with your clinical team now.</li></ul>" +
+      '<p class="small">Drawn from UK government, Food Standards Agency and Chief Medical Officers\' advice. A national power cut is described officially as very unlikely.</p></div>';
+  }
+
   function row(i) {
     var q = i.qty === null ? "3" : i.qty, u = i.qty === null ? "days" : (i.unit || ""), got = result && owned(i.key) && !i.topup;
     return "<li" + (got ? ' class="got"' : "") + '><div class="qty">' + q + (u ? "<small>" + u + "</small>" : "") + "</div><div><strong>" + i.name +
@@ -218,10 +245,10 @@
     h += '<div class="card stack"><h2>Your three-day package</h2>' +
       "<p>Built for " + who() + ". It covers " + (r.extras.length ? "seven" : "six") + " areas:</p><ul class=\"areas\">" +
       areaRow("Drinking water", w.total + " litres. That is " + w.bottles2L + " two-litre bottles.", ["water"]) +
-      areaRow("Food", r.meals + " meals that need no fridge and no cooking, plus a tin opener.", keysIn("food")) +
-      areaRow("Light, news and phone power", "Torches, head torches, a lantern, a radio, power banks and spare batteries.", keysIn("light")) +
+      areaRow("Food", "Three days of food that needs no fridge and no cooking, a tin opener, a fridge thermometer and a cool box.", keysIn("food")) +
+      areaRow("Light, news and phone power", "Torches, head torches, a lantern, a radio, power banks, cables and spare batteries.", keysIn("light")) +
       areaRow("Warmth", "A blanket each" + (r.gasHob ? ", hot water bottles and matches." : "."), keysIn("warm")) +
-      areaRow("Toiletries, first aid and fire safety", "Toilet roll, sanitiser, wipes, bin bags, a first aid kit and a fire blanket.", keysIn("care")) +
+      areaRow("Toiletries, first aid and safety", "Soap, toilet roll, sanitiser, wipes, bin bags, a first aid kit, a fire blanket" + (r.gasHob ? " and a carbon monoxide alarm." : "."), keysIn("care")) +
       areaRow("Storage, labels and documents", "Large lidded boxes, labels, and a folder for your important papers.", keysIn("store")) +
       (r.extras.length ? areaRow("Baby and pets", "Formula, nappies and pet food for three days.", r.extras.map(function (i) { return i.key; })) : "") +
       "</ul>" +
@@ -269,7 +296,7 @@
           '<p class="small">One payment of ' + CONFIG.price + '. Checkout opens here on this page, run by Gumroad. After paying you get a link that opens your pack, built from the answers you just gave. It includes both the 3-day pack and the 7-day plan.</p>'
         : '<p><strong>Available this week.</strong></p>') + "</div>";
 
-    h += '<div class="note-box"><strong>Two safety rules, free for everyone:</strong> use torches, not candles. And never bring a barbecue, camping stove or generator indoors. They give off carbon monoxide.</div>';
+    h += safetyCard();
     h += '<button class="btn ghost noprint" type="button" id="back-quiz">Change my answers</button>';
     $("view-list").innerHTML = h;
 
@@ -286,7 +313,8 @@
   function sec(title, body, plain) {
     return '<section class="card"><h2>' + (plain ? title : (++secNo) + ". " + title) + "</h2>" + body + "</section>";
   }
-  function ul(items) { return "<ul>" + items.filter(Boolean).map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>"; }
+  function ul(items) { return '<ul class="tick">' + items.filter(Boolean).map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>"; }
+  function yn(items) { return '<ul class="yn">' + items.filter(Boolean).map(function (i) { return "<li><div>" + i + '</div><div class="ynrow"><span>Applies to us:</span><span class="bx"></span> Yes <span class="bx"></span> No</div><div class="noteline">Notes</div></li>'; }).join("") + "</ul>"; }
   function when(t) { return '<p class="when">' + t + "</p>"; }
 
   function renderPlan() {
@@ -299,8 +327,10 @@
     h += '<div class="seg noprint" role="tablist"><button type="button" class="segbtn on" id="tab-three">Your 3-day pack</button><button type="button" class="segbtn" id="tab-seven">Your 7-day plan</button></div>';
     h += '<div class="card stack noprint"><p><strong>Print it and keep it in Box 1.</strong> A phone with a flat battery cannot show it to you.</p><button class="btn" type="button" id="print-pack">Print my 3-day pack</button><p class="small">On a phone, choose Print from the share menu, or Save as PDF. The 3-day pack and the 7-day plan print separately.</p></div>';
     h += '<p class="small">This pack is general guidance drawn from official UK advice. It is not medical or professional advice. Follow instructions from the emergency services and your own clinicians first.</p>';
+    h += '<div class="printhead">The Blackout Box: household pack for ' + who() + "</div>";
     h += '<div id="part-three">';
     h += '<h2 class="part">The manual: your first three days</h2>';
+    h += leaveBox();
 
 
     h += sec("Set up this weekend: about one hour", ul([
@@ -308,7 +338,9 @@
       "Charge every power bank to full. Set a phone reminder to top them up every three months.",
       "Save <strong>105</strong> in your phone. It is the free number for reporting a power cut in England, Scotland and Wales. In Northern Ireland it is 03457 643643.",
       "Find your local BBC radio station on the radio now and write the frequency on the contacts sheet.",
-      "Ring your landline provider and ask: will my phone work in a power cut? If someone at home depends on it, ask for the free battery backup. It lasts at least an hour.",
+      "Ring your landline provider and ask: will my phone work in a power cut? If someone at home relies on the landline and has no dependable mobile, tell them. Providers must offer eligible customers a backup; what it is and how long it lasts depends on the provider.",
+      "Put the fridge thermometer in the fridge and the ice packs in the freezer today.",
+      r.gasHob ? "Fit the carbon monoxide alarm in the kitchen and press its test button." : "",
       "If anyone has a personal alarm, telecare pendant or health monitor, ask its provider how it behaves in a power cut.",
       "Draw out some cash in small notes and coins and put it in the box.",
       "Fill the document folder. Label the dividers: <strong>ID</strong> (passports, driving licences), <strong>Insurance</strong> (home, car, policy numbers), <strong>Medical</strong> (repeat prescriptions, NHS numbers), <strong>Money</strong> (bank and card helpline numbers, not PINs), <strong>Home</strong> (tenancy or mortgage, utility account numbers). Copies only. Keep the originals where they are.",
@@ -330,9 +362,9 @@
       "Show every adult and older child where it is. Do not just tell them."
     ]));
 
-    h += sec("The walk-round: what stops working in your home", "<p>Walk round once with this list. Tick the ones that apply and sort each one now, while the lights are on.</p>" + ul([
+    h += sec("The walk-round: what stops working in your home", "<p>Walk round once with this list. Mark Yes or No for each, write what you found, and sort it now while the lights are on.</p>" + yn([
       "<strong>Heating.</strong> Gas boilers and heat pumps need electricity. Assume no heating and no hot water.",
-      r.gasHob ? "<strong>Cooker.</strong> A gas oven will not work. A gas hob ring can often be lit with a match, but do not count on it: in a national power failure the gas supply could be affected too. Your food list needs no cooking for this reason."
+      r.gasHob ? "<strong>Cooker.</strong> A gas oven will not work. A gas hob ring can often be lit with a match if your cooker's manual allows it, but do not count on it: in a national power failure the gas supply could be affected too. Your food list needs no cooking for this reason."
                : "<strong>Cooker.</strong> Electric and induction hobs are dead. Everything on your food list can be eaten cold for this reason.",
       "<strong>Broadband and home phone.</strong> Both go off. A basic corded phone plugged into an old-style socket may still work. A cordless one will not.",
       "<strong>Electric garage door or gates.</strong> Find the manual release now and try it. Otherwise your car is shut in.",
@@ -351,17 +383,21 @@
       "<strong>Torch.</strong> Use the torch, not your phone. A phone torch drains the battery you need for calls. Use the lowest setting that lets you see.",
       "<strong>Lantern.</strong> Stand it high up, on a shelf or the fridge, so it lights the room and not just the table.",
       "<strong>Radio.</strong> Listen on the hour for a few minutes, then switch off. Try both FM and digital.",
-      "<strong>Power banks.</strong> One charge per phone per day. Low power mode on, screen brightness down, phone off overnight.",
+      "<strong>Power banks.</strong> How many charges you get depends on the phone, the cable and the cold, so treat every charge as precious. Low power mode on, brightness down, phone off overnight. Check today that you have a cable for every phone.",
+      "<strong>Fridge thermometer.</strong> Read it through the door glass if you can, or open the door briefly. 8°C is the line: section on fridge rules below.",
+      "<strong>Cool box and ice packs.</strong> When the cut passes four hours, move medicines that need it, baby milk and the food you most want to keep into the cool box with the frozen packs. Keep the lid shut.",
+      "<strong>Soap.</strong> Fill one large bowl with water and soap for the household to wash hands in. Keep a separate bowl for anyone with an upset stomach.",
       "<strong>Tin opener.</strong> Try it on a tin this week. A stiff one is no use in the dark.",
       "<strong>Blankets.</strong> One each. A hat and socks in bed do more than a second blanket.",
-      "<strong>Sanitiser, wipes and bin bags.</strong> Use these for hands and surfaces so your water goes on drinking.",
+      "<strong>Sanitiser and body wipes.</strong> For hands and skin when soap and water are not possible. They do not replace soap and water after the toilet if you have it.",
       "<strong>Head torch.</strong> Wear it for anything that needs two hands: the fuse box, the stairs, opening tins, changing a nappy.",
       "<strong>Fire blanket.</strong> Hang it by the kitchen door, not next to the hob. For a pan fire: turn off the heat if you can reach it safely, pull the tapes, lay the blanket over the pan, leave it for at least half an hour. For anything bigger, get everyone out and call 999.",
       "<strong>First aid kit.</strong> Open it now and read what is in it. Add the painkillers and plasters your household actually uses."
     ];
     if (r.gasHob) {
       use.push("<strong>Matches and the gas hob.</strong> Light the match first, hold it at the burner, then turn the gas on low. Open a window a little while you cook. Never use the hob to heat the room. If you smell gas, turn it off, open windows, and call 0800 111 999 from outside.");
-      use.push("<strong>Hot water bottle.</strong> Heat water in a pan until hot but not boiling. Fill the bottle two-thirds, squeeze the air out, screw the stopper tight.");
+      use.push("<strong>Hot water bottle.</strong> Check it for cracks first. Heat water in a pan until hot but not boiling. Fill the bottle two-thirds, squeeze the air out, screw the stopper tight. Never use one to warm someone who is confused, slurring or very sleepy from cold: call 999.");
+      use.push("<strong>Carbon monoxide alarm.</strong> It does not replace an open window while the hob is lit. If it sounds, turn the gas off, get everyone outside and call 999.");
     }
     h += sec("How to use what you bought", ul(use));
 
@@ -384,14 +420,15 @@
         "Knock on the door of any older or unwell neighbour."
       ]) +
       when("Day one") + ul([
-        "Eat from the fridge first, then your tins. Section 6 has the timings.",
+        "Use chilled food first, by the thermometer and the fridge rules below. Then move to your tins.",
         "Choose one room to live in and close the doors to the rest of the house.",
         "Pour out each person's 3 litres of water in the morning so you can see what is left.",
         "Before dark, put a torch by every bed and one by the toilet."
       ]) +
       when("Days two and three") + ul([
-        "You are on tins and dry food now. You have " + r.meals + " meals covered.",
-        "One phone charge a day each. Text rather than call: it uses less battery and gets through when the network is busy.",
+        "You are on tins and dry food now.",
+        "Ration phone charge. Text rather than call: it uses less battery and gets through when the network is busy.",
+        "Read the Leave or get help list again each morning.",
         "Keep moving during the day. Sitting still is what makes people cold.",
         "Radio news morning and evening."
       ]) +
@@ -405,8 +442,9 @@
 
     h += sec("Fridge and freezer rules",
       "<p>These timings are from the Food Standards Agency. They assume the doors stay shut.</p>" + ul([
-        "<strong>Fridge: about four hours.</strong> Food stays at a safe temperature for roughly four hours.",
-        "After that, throw away chilled food that has sat above 8°C for four hours: cooked meat, fish, dairy, leftovers. If you cannot tell, throw it out.",
+        "<strong>Go by the thermometer, not the day.</strong> A closed fridge normally stays cold for about four hours.",
+        "Once the fridge reads <strong>8°C or above</strong>, chilled food such as cooked meat, fish, dairy and leftovers should be eaten within four hours or thrown away. If you cannot tell how long it has been, throw it out.",
+        "Be stricter for babies, pregnant women, older people and anyone unwell.",
         "<strong>Freezer: up to 48 hours if it is full, about 24 hours if it is half full.</strong> These are estimates and vary by model.",
         "Hard cheese, butter, whole fruit and vegetables, and unopened long-life items are lower risk.",
         "Raw meat and fish that have thawed must be cooked through before eating. If you cannot cook, you cannot use them.",
@@ -416,10 +454,10 @@
 
     h += sec("Water", ul([
       "You have " + w.total + " litres stored. That is drinking water only: 3 litres per person per day" + (w.baby || w.dog || w.cat ? ", plus the extra for your baby and pets" : "") + ".",
-      "Mains water may keep running, but it can be disrupted during a power cut and afterwards. Fill containers early and treat the bottles as your reserve.",
+      "Mains water may keep running, but it can be disrupted during a power cut and afterwards. Fill clean containers early and treat the bottles as your reserve.",
       flat ? "In a block with water pumps, taps on upper floors can stop within hours." : "",
-      "If the taps stop, flush the toilet only when needed by pouring a bucket of saved water into the bowl.",
-      "Do not drink from the hot tap, the loft tank or a water butt.",
+      "Cold tap water is safe to drink while it still flows normally. Do not drink from the hot tap, the loft tank or a water butt.",
+      "<strong>Toilet:</strong> in an ordinary local power cut the sewers keep working and you can flush as normal. If the power cut is widespread, or your water company or the radio says the sewers are affected, <strong>do not flush at all</strong>. Line the bowl with two strong bags, seal them after use, and put them in an outside bin.",
       "Never ration drinking water for children, older people or anyone unwell."
     ]));
 
@@ -436,7 +474,7 @@
     h += sec("Staying in touch", ul([
       "For a life-threatening emergency call <strong>999 or 112</strong> from a mobile. Emergency calls can use any network that has signal, not only your own.",
       "Mobile masts have limited backup power, so signal may only last a while. Send important texts early.",
-      "A digital home phone will not work unless your provider has fitted a battery backup, and that may last only an hour.",
+      "A digital home phone will not work unless your provider has fitted a backup, and that may last only an hour.",
       "A car has a radio and can charge a phone. Run the engine outdoors only, never in a garage.",
       "Agree now where your household meets if you cannot reach each other, and who collects the children."
     ]));
@@ -517,19 +555,19 @@
     }
     h += sec("Do you need a power station?", pv);
 
-    h += '</div><div id="part-seven" hidden>';
-    h += sevenDay(r, a, top, s7, flat);
-    h += '</div><div id="part-both">';
-    h += '<h2 class="part">Checklist and contacts</h2>';
     var checks = [w.bottles2L + " two-litre bottles of water"]
       .concat(allItems().map(function (i) { return (i.qty === null ? "Three days of " : i.qty + " × ") + i.name.toLowerCase(); }))
       .concat(["Cash in small notes and coins", "Paper copies of ID, insurance and prescriptions", "Contacts sheet filled in", "105 saved in every phone",
-               "Power banks charged", "Landline provider asked about battery backup", "Priority Services Register checked", "Walk-round done",
+               "Power banks charged", "Landline provider asked about battery backup", "Priority Services Register checked", "Walk-round done", "Fridge thermometer in the fridge, ice packs in the freezer",
                "Boxes labelled with a Check by date", "Everyone has been shown where the boxes are", "Practice evening done"]);
     h += sec("Your checklist", '<ul class="check">' + checks.map(function (c, n) {
       return '<li><label for="chk' + n + '"><input type="checkbox" id="chk' + n + '"><span>' + c + "</span></label></li>";
     }).join("") + "</ul>", true);
 
+    h += '</div><div id="part-seven" hidden>';
+    h += sevenDay(r, a, top, s7, flat);
+    h += '</div><div id="part-both">';
+    h += '<h2 class="part">Contacts</h2>';
     var lines = ["Report a power cut", "Emergency", "Gas emergency", "Local BBC radio frequency", "Electricity network", "Water company", "GP surgery", "Pharmacy",
       "Family contact 1", "Family contact 2", "Neighbour", "Who checks on relatives", "Regular medicines and doses", "Where we meet if we cannot get home"];
     var fixed = { "Report a power cut": "105", "Emergency": "999 or 112", "Gas emergency": "0800 111 999" };
@@ -556,53 +594,56 @@
   function sevenDay(r, a, top, s7, flat) {
     var ppl = r.people, topItems = [{ key: "water5", qty: top.bottles5L }].concat(top.items);
     top.items.forEach(function (i) { i.topup = true; });
-    var h = '<h2 class="part" id="seven">Your seven-day plan</h2>';
+    var h = '<h2 class="part" id="seven">Your seven-day plan</h2>' + leaveBox();
     var fullSeven = [{ key: "water5", name: "Bottled water", qty: Math.ceil(s7.water.total / 5) }].concat(s7.food, s7.kit, s7.extras);
 
     h += sec("Why seven days is a different problem",
-      "<p>The government asks every home to be ready for three days. Its National Risk Register also describes a worst case: a failure of the whole national grid, in winter. In that scenario small areas come back within hours, a large share of the country within a few days, and the rest within <strong>up to seven days</strong>. It rates this as low likelihood.</p>" +
+      "<p>UK guidance asks every home to keep about three days of essentials. The National Risk Register also describes a worst case: a failure of the whole national grid, in winter. In that scenario small areas come back within hours and a large share of the country within a few days, but full, stable supply could take <strong>seven days or longer</strong>. The Chief Medical Officers call this very unlikely. It is a planning scenario, not a forecast.</p>" +
       "<p>The same document says the knock-on effects would reach <strong>mobile and internet, water, sewage, fuel and gas</strong>. So the seven-day plan assumes something the three-day plan does not:</p>" +
       ul(["No mains water for part of the week.", "No gas, so no cooking and no hot water.", "No phone signal after the first day or two.", "No open shops, cash machines or petrol pumps.", "No heating for the whole week."]) +
       "<p>You will probably have some of these. Plan as if you have none.</p>", true);
 
     function tr(d, t) { return "<tr><th>" + d + "</th><td>" + t + "</td></tr>"; }
     h += sec("Day by day", '<div class="scrollx"><table class="tbl">' +
-      tr("Day 1", "Follow the manual. Eat from the fridge. While the taps run, fill the bath, every pan and every bottle you own. That water is for flushing and washing. Check on neighbours before dark.") +
-      tr("Day 2", "Fridge food is finished. Start the tins. If you have a way to cook, use up thawing freezer food today. Set up one warm room and move bedding into it.") +
-      tr("Day 3", "The freezer is finished. Start the toilet plan below if the taps have stopped. Count your water and tins and compare with the ration table.") +
+      tr("Day 1", "Follow the manual. <strong>Decide the toilet plan today</strong>: unless you are told the sewers are working, do not flush. While the cold tap runs normally, fill your containers, pans and bottles. Set up the hand-washing bowl. Check on neighbours before dark.") +
+      tr("Day 2", "Chilled food is decided by the thermometer, not the calendar. Start the tins. If you have a way to cook, use thawing freezer food while it is still icy or fridge-cold. Set up one warm room and move bedding into it.") +
+      tr("Day 3", "A freezer that was full has now thawed. Count your water and tins and compare with the ration.") +
       tr("Day 4", "Halfway. Wash with wipes. Change into clean dry layers. Bag rubbish and put it outside. Walk to see relatives or neighbours in daylight and share news.") +
       tr("Day 5", "Check batteries: you should have used less than three-quarters of your spares. If you are short, cut the lantern to two hours an evening.") +
-      tr("Day 6", "Decide whether to stay or go, using the list below. If anyone is getting colder or weaker each day, go.") +
-      tr("Day 7", "The worst case expects power back by now. When it returns, follow the manual: plug in one thing at a time, check food, run the taps, restock.") +
+      tr("Day 6", "Stocktake again. If water, warmth or anyone's health is slipping, do not wait: use the Leave or get help list.") +
+      tr("Day 7", "Do not treat day seven as a promise. Restoration depends on the cause. When power returns, follow the manual: plug in one thing at a time, check food, run the taps, restock.") +
+      tr("Every day", "Read the Leave or get help list each morning.") +
       "</table></div>");
 
     h += sec("Your water ration", "<p>Seven days of drinking water for your household is <strong>" + s7.water.total + " litres</strong>.</p>" + ul([
       "Each person gets <strong>3 litres a day</strong>: about 2 to drink and 1 for food and teeth. Pour it out each morning.",
       "That is " + (ppl * 3) + " litres a day for " + (ppl === 1 ? "you" : "the " + ppl + " of you") + (s7.water.baby || s7.water.dog || s7.water.cat ? ", plus the baby's and pets' share" : "") + ".",
-      "Fill your two 10-litre containers from the tap in the first hour. That is 20 litres of extra drinking water on top of your bottles.",
-      "Bath and pan water is for flushing and washing only. Do not drink it.",
-      "Purification tablets are a last resort for tap water you are unsure of. They do not make dirty or flood water safe. Follow the packet exactly, including the waiting time.",
+      "Your two 10-litre containers are empty until you fill them, so they are <strong>not</strong> counted in the " + s7.water.total + " litres. If the cold tap is still running normally in the first hour, fill them: that is a bonus.",
+      "Aim for about 2 litres of fluid to drink per person each day. Juice from tinned fruit counts.",
+      "Bath and pan water is for washing only. Do not drink it.",
+      "Purification tablets are a last resort. They do not make dirty, oily or flood water safe. Follow the packet exactly, including the waiting time. Treated water is for drinking only.",
       "If your water company or the radio says to boil tap water, you need a way to boil it. If you have none, drink only bottled.",
       "Never cut the ration for children, older people or anyone unwell. Adults in good health give up theirs last."
     ]));
 
-    h += sec("A seven-day menu from your tins", "<p>Your list is built so this works with no cooking. It repeats, which is why variety in what you buy matters.</p>" + ul([
+    h += sec("A seven-day menu from your tins", "<p>Your list is built so this works with no cooking. Portions are a guide: adjust for age, appetite, allergies and medical diets, and check labels for salt if you are feeding young children.</p>" + ul([
       "<strong>Breakfast:</strong> a cereal bar and half a tin of fruit each. Long-life milk for children.",
       "<strong>Midday:</strong> crackers or oatcakes with tinned fish, meat or beans. Peanut butter or jam on the side.",
-      "<strong>Evening:</strong> a tinned meal each, with the other half of the fruit or a tin of vegetables.",
+      "<strong>Evening:</strong> a ready-to-eat tinned meal each, with the other half of the fruit or a tin of vegetables.",
       "<strong>Snack:</strong> the second cereal bar.",
       "Buy at least four different tinned meals and three different proteins. By day five, the same tin again is the thing people refuse.",
       "Open long-life milk only as needed. Without a fridge, use it within a day.",
       "Eat on a routine, at a table, together. It does more for morale than anything else in the box."
     ]));
 
-    h += sec("The toilet plan", "<p>Sewage and water can both be affected. Nobody thinks about this until day three.</p>" + ul([
-      "<strong>While you have saved water:</strong> flush once or twice a day by pouring a bucket straight into the bowl.",
-      "<strong>When the water runs out:</strong> lift the seat, line the bowl with two strong bin bags, and put the seat down over them.",
+    h += sec("The toilet plan", "<p>In a national power cut the sewers are expected to stop working. The Chief Medical Officers' advice for that situation is plain: <strong>do not flush the toilet in any way.</strong> So this starts on day one, not when the water runs out.</p>" + ul([
+      "<strong>Unless your water company or the radio says the sewers are working, do not flush.</strong> That includes pouring a bucket down the bowl.",
+      "Lift the seat, line the bowl with two strong bags, and put the seat down over them.",
       "After each use, add a scoop of something absorbent: cat litter, sawdust, soil or shredded paper.",
-      "Tie the bag off once or twice a day, double-bag it, and keep it outside in a lidded bin, away from where you prepare food.",
-      "Clean hands with sanitiser every time. Stomach bugs spread fast in a cold house.",
-      "A bag of cat litter is the one item worth adding to your seven-day kit for this."
+      "Seal the bag once or twice a day, put it inside a second bag, and place it in an outside bin, away from food.",
+      "Wash hands with soap and water in the shared bowl every time. Sanitiser only if there is nothing else.",
+      "Anyone with diarrhoea uses a separate hand-washing bowl.",
+      "Your seven-day list includes heavy-duty bags and cat litter for this. Two bag changes a day for a week is about 30 bags."
     ]));
 
     h += sec("Your battery budget", ul([
@@ -610,32 +651,37 @@
       "<strong>Torches:</strong> for moving about, not for sitting. Off when you stop.",
       "<strong>Radio:</strong> ten minutes, morning and evening. A wind-up radio costs you nothing but effort.",
       "<strong>Phones:</strong> off overnight and most of the day. Switch on at agreed times, such as 9am and 6pm, so family know when to try you.",
-      "Your seven-day list has " + s7.power.banksListed + " power banks. That is close to one phone charge a day per adult, but only if phones stay in low power mode.",
+      "Your seven-day list has " + s7.power.banksListed + " power banks. How many charges that gives depends on your phones, so plan as if each charge is your last for two days.",
       "A car can top up a phone. Engine running outdoors only, and remember you cannot refuel."
     ]));
 
     h += sec("Cooking, cash and fuel", ul([
-      r.gasHob ? "<strong>Cooking.</strong> If your gas hob still lights, one hot meal a day makes the week far easier. Have the cold menu ready in case the gas stops."
+      r.gasHob ? "<strong>Cooking.</strong> If your gas hob still lights and your carbon monoxide alarm is working, one hot meal a day makes the week far easier. Have the no-cook menu ready in case the gas stops."
                : "<strong>Cooking.</strong> Your hob is electric, so the week is cold food unless you add a single-burner camping stove. Use it <strong>outdoors only</strong>, never inside, and store the gas canisters outside too.",
       "<strong>Cash.</strong> Keep enough for a week of basics in small notes and coins. Shops that open will not be able to give much change.",
       "<strong>Fuel.</strong> Petrol pumps need electricity. Make a habit of filling up at half a tank, starting now.",
       "<strong>Medicines.</strong> Ask your pharmacist or GP about keeping seven days in hand."
     ]));
 
-    h += sec("When to leave", "<p>Staying put is usually right. Go if any of these is true:</p>" + ul([
-      "Someone is getting colder or more unwell each day and you cannot warm them.",
-      "You are down to your last day of drinking water with no supply in sight.",
-      "A medical device has no power and no backup.",
-      "The radio tells your area to move."
-    ]) + "<p><strong>Where:</strong> family or friends who have power, or a rest centre announced on the radio. <strong>Take:</strong> Box 1, medicines, the document wallet, water for the journey, warm clothes. <strong>Before you go:</strong> turn off the water at the stop tap in freezing weather, switch off at the fuse box, lock up, and leave a note on the door saying where you have gone.</p>");
+    h += sec("If you leave", leaveBox() + "<p><strong>Where:</strong> family or friends who have power, or a rest centre announced on the radio. <strong>Take:</strong> Box 1, medicines, the document folder, water for the journey, warm clothes.</p>" + ul([
+      "Turn off or unplug anything that could be a hazard when power returns.",
+      "In freezing weather, turn the water off at the stop tap.",
+      "Lock up. Tell a family contact or a neighbour privately where you are going. Do not leave a note on the door.",
+      "Follow any instruction from the emergency services or your building manager about the electricity supply."
+    ]));
 
     h += sec("Your seven-day top-up", "<p>Add this to the three-day kit you already have.</p>" +
-      '<ul class="items"><li><div class="qty">' + top.bottles5L + '<small>5-litre bottles</small></div><div><strong>Still bottled water</strong><span class="note">' + top.litres + " litres more. Five-litre bottles stack better than small ones.</span></div></li>" +
+      '<ul class="items"><li><div class="qty">' + top.litres + '<small>litres more</small></div><div><strong>Still bottled water</strong><span class="note">Seven days needs ' + s7.water.total + " litres; your three-day kit has " + r.water.total + ", so you need at least " + top.litres + " more. The product we link to is sold as three 5-litre bottles, so the basket adds " + (Math.ceil(top.bottles5L / 3) * 15) + " litres. The extra is deliberate rounding up.</span></div></li>" +
       top.items.map(row).join("") + "</ul>" +
       (CONFIG.showCost ? '<div class="cost"><span>Guide price<br><span class="small">Your basket shows the exact total.</span></span><b>about £' + guideCost(topItems) + "</b></div>" : "") +
       '<div class="noprint stack">' + basketBtn("I have my 3-day kit: add the top-up", topItems) +
         basketBtn("Starting from scratch: add the full 7-day kit", fullSeven) + "</div>" +
       '<p class="small">Ad: we earn a commission from Amazon on qualifying purchases.</p>', true);
+    var c7 = [s7.water.total + " litres of bottled water in total"].concat(s7.food.concat(s7.kit, s7.extras).map(function (i) { return (i.qty === null ? "Seven days of " : i.qty + " × ") + i.name.toLowerCase(); }))
+      .concat(["Cash for a week in small notes and coins", "Seven days of regular medicines discussed with pharmacist or GP", "Toilet plan agreed and bags ready", "Meeting point agreed with family", "Car kept above half a tank"]);
+    h += sec("Your seven-day checklist", "<p>These are the full seven-day quantities, including what is already in your three-day kit.</p>" + '<ul class="check">' + c7.map(function (c, n) {
+      return '<li><label for="c7' + n + '"><input type="checkbox" id="c7' + n + '"><span>' + c + "</span></label></li>";
+    }).join("") + "</ul>", true);
     return h;
   }
 

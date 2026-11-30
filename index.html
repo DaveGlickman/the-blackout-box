@@ -114,6 +114,19 @@ footer .wrap{display:flex;flex-direction:column;gap:.5rem}
 .segbtn{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:.9rem .5rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
 .segbtn.on{background:var(--mast);color:var(--mast-ink);border-color:var(--mast);box-shadow:inset 0 -6px 0 var(--accent)}
 .stack.noprint .btn + .btn{margin-top:.2rem}
+.leave{border:3px solid var(--bad);background:var(--bad-bg);border-radius:10px;padding:1rem}
+.leave h3{color:var(--bad);font-size:1.25rem;margin:0 0 .5rem}
+.leave ul{margin:0 0 .6rem;padding-left:1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.leave p{font-weight:700}
+.plan ul.tick,.plan ul.yn{list-style:none;padding-left:0}
+.plan ul.tick li{position:relative;padding-left:2rem}
+.plan ul.tick li::before{content:"";position:absolute;left:0;top:.2rem;width:1.15rem;height:1.15rem;border:2px solid var(--ink);border-radius:3px;background:var(--surface)}
+.plan ul.yn li{border-top:1px solid var(--line);padding:.7rem 0}
+.plan ul.yn li:first-child{border-top:0}
+.ynrow{display:flex;align-items:center;gap:.5rem;margin-top:.4rem;font-weight:700;font-size:1rem}
+.bx{display:inline-block;width:1.15rem;height:1.15rem;border:2px solid var(--ink);border-radius:3px;background:var(--surface);margin-left:.4rem}
+.noteline{border-bottom:1.5px solid var(--muted);color:var(--muted);font-size:.85rem;padding-top:1.1rem;margin-top:.3rem}
+.printhead{display:none}
 .clock{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-left:4px solid var(--accent);margin-left:.3rem}
 .clock li{padding:.55rem 0 .55rem 1rem;display:flex;flex-direction:column}
 .clock b{font-family:var(--display);font-size:1.15rem}
@@ -153,10 +166,28 @@ details.card h3{margin-top:1rem}
 .sticky .btn{max-width:42rem;margin:0 auto;font-size:1.1rem;padding:.85rem .8rem}
 .sticky p{color:#C6D2DE;font-size:.85rem;text-align:center;margin-top:.35rem}
 body.has-sticky{padding-bottom:7rem}
+@media (min-width:60rem){
+  .wrap{max-width:70rem;padding:0 2rem}
+  .mast{padding:2.2rem 0 2.6rem}
+  .mast .wrap{max-width:70rem}
+  .mast h1{max-width:44rem;font-size:3.4rem}
+  .mast .btn{max-width:24rem}
+  .tick{text-align:left;max-width:24rem}
+  #view-home{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+  #view-quiz{max-width:38rem;margin:0 auto}
+  #view-list{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+  #view-list > .tiles,#view-list > #back-quiz{grid-column:1 / -1}
+  #view-plan{max-width:52rem;margin:0 auto}
+  .sticky{display:none !important}
+  body.has-sticky{padding-bottom:0}
+  .btn{max-width:28rem}
+  .card .btn,.seg{max-width:none}
+  footer .wrap{max-width:70rem}
+}
 [hidden]{display:none !important}
 @media (max-width:26rem){ .tiles{grid-template-columns:1fr 1fr} .tile:last-child{grid-column:1 / -1} }
 @media (prefers-reduced-motion: reduce){ *{transition:none !important;scroll-behavior:auto !important} }
-@media print{ .mast,.noprint,footer,.sticky{display:none !important} body{background:#fff;color:#000;font-size:10.5pt;padding:0} .card{border:0;padding:0;break-inside:avoid} .plan .part{break-before:page} .plan .part:first-of-type{break-before:auto} .wrap{max-width:none} a{color:#000;text-decoration:none} }
+@media print{ .printhead{display:block;font-family:Arial,sans-serif;font-weight:bold;font-size:16pt;border-bottom:3pt solid #000;padding-bottom:3pt;margin-bottom:8pt} .leave{border:2pt solid #000;background:#fff} .leave h3{color:#000} .mast,.noprint,footer,.sticky{display:none !important} body{background:#fff;color:#000;font-size:10.5pt;padding:0} .card{border:0;padding:0;break-inside:avoid} .plan .part{break-before:page} .plan .part:first-of-type{break-before:auto} .wrap{max-width:none} a{color:#000;text-decoration:none} }
 </style>
 </head>
 <body>
@@ -221,7 +252,7 @@ body.has-sticky{padding-bottom:7rem}
           <li><b>Gas.</b> The risk register lists gas among the services a national power failure could disrupt.</li>
           <li><b>Shops.</b> Tills, chillers and freezers all need power, so fresh food goes first.</li>
         </ul>
-        <p>The first list happens in any power cut. The second is what the government's <a href="https://access-national-risk-register.service.cabinetoffice.gov.uk/risk-scenario/failure-of-the-national-electricity" rel="noopener" target="_blank">National Risk Register</a> says could follow a national one. It rates that as unlikely, and says full recovery could take up to seven days.</p>
+        <p>The first list happens in any power cut. The second is a planning scenario, not a forecast: it is what the government's <a href="https://access-national-risk-register.service.cabinetoffice.gov.uk/risk-scenario/failure-of-the-national-electricity" rel="noopener" target="_blank">National Risk Register</a> says could follow a national one. The Chief Medical Officers describe a national power cut as very unlikely. If it happened, full recovery could take seven days or longer.</p>
         <p><strong>This is why the list is not just torches.</strong> Water, food, cash and a radio are on it because of what stops after the lights do.</p>
       </section>
 
