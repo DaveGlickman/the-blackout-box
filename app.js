@@ -7,7 +7,7 @@
     payUrl: "https://glickman3.gumroad.com/l/wugddy",
     unlockCode: "bb-pack-7f3k9",   // carried in the link Gumroad gives buyers after payment               // Gumroad product link for the Household Pack
     price: "£7.99",
-    packLive: false,          // true once payment is connected and the pack has been reviewed
+    packLive: true,          // true once payment is connected and the pack has been reviewed
     showCost: false,          // true once real products and prices are chosen
     stationUrl: "",           // brand affiliate link for a power station
     // One Amazon product code (ASIN) per list item. Empty ones are left out of the basket.
