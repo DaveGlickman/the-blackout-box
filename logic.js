@@ -16,8 +16,11 @@
     var DAYS = days || 3;
     var long = DAYS > 3;
     var adults = Math.max(1, a.adults | 0);
-    var children = Math.max(0, a.children | 0);
+    var young = Math.max(0, a.young | 0);
+    var children = Math.max(0, a.children | 0) + young;
     var people = adults + children;
+    var feeding = a.feeding || "formula";
+    var babyAge = a.babyAge || "6to12";
     var gasHob = a.hob === "gas";
     var house = a.home === "house";
 
@@ -37,15 +40,26 @@
       { key: "meals", name: "Ready-to-eat tinned meals",
         qty: DAYS * people, unit: "tins",
         note: "Choose ones whose label says ready to eat, with no heating needed: tuna or bean salads, rice pudding, tinned pasta salads. Buy several kinds." },
-      { key: "fruitveg", name: "Tinned fruit and vegetables", qty: DAYS * people, unit: "tins",
-        note: "Fruit in juice doubles as a drink." },
-      { key: "bars", name: "Cereal bars or flapjacks", qty: 2 * DAYS * people, unit: "bars",
-        note: "Breakfast and a snack each day." },
-      { key: "crackers", name: "Crackers or oatcakes", qty: ceil(people * DAYS / 3), unit: "packs", note: "Stands in for bread." },
+      { key: "fruitveg", name: "Tinned fruit in juice", qty: ceil(DAYS * people * 2 / 3), unit: "tins",
+        note: "The juice counts as a drink." },
+      { key: "veg", name: "Tinned sweetcorn or other vegetables", qty: ceil(DAYS * people / 3), unit: "tins",
+        note: "Ready to eat cold, straight from the tin." },
+      { key: "granola", name: "Muesli or granola", qty: ceil(DAYS * people / 20), unit: people * DAYS > 20 ? "boxes" : "box",
+        note: "Breakfast, with long-life milk. A change from tins." },
+      { key: "bars", name: "Cereal bars or flapjacks", qty: DAYS * people, unit: "bars",
+        note: "One a day each, as a snack." },
+      { key: "crackers", name: "Crackers and oatcakes", qty: Math.max(3, ceil(people * DAYS / 3)), unit: "packs",
+        note: "Plain oatcakes, cheese oatcakes and cream crackers. They stand in for bread." },
+      { key: "nuts", name: "Mixed nuts and raisins, 1kg bag", qty: ceil(DAYS * people / 30), unit: "",
+        note: "A lot of energy in a small space. Check for nut allergies." + (young || a.baby ? " Whole nuts are a choking risk for children under five: do not give them." : "") },
       { key: "milk", name: "Long-life milk, 1 litre", qty: ceil(people * DAYS / 6), unit: "cartons",
         note: "Use within a day once opened if the fridge is off." },
       { key: "spread", name: "Peanut butter or jam", qty: ceil(people * DAYS / 9), unit: "jars", note: "Keeps without a fridge." }
     ];
+    if (a.pregnant) {
+      food.splice(1, 0, { key: "beans", name: "Extra tinned beans", qty: DAYS, unit: "tins",
+        note: "NHS advice in pregnancy is no more than four medium tins of tuna a week. These stand in for some of the tuna." });
+    }
     if (gasHob) {
       food.push({ key: "tea", name: "Tea bags or instant coffee", qty: 1, unit: "box", note: "A hot drink matters more than you expect on day two." });
     }
@@ -89,7 +103,8 @@
 
     var extras = [];
     if (a.baby) {
-      extras.push({ key: "formula", name: "Ready-to-feed formula", qty: null, unit: "", note: "Three days of your baby's usual amount. Ready-to-feed needs no boiled water." });
+      if (feeding !== "breast") extras.push({ key: "formula", name: "Ready-to-feed formula, your baby's usual brand", qty: null, unit: "", note: "Your baby's usual amount for every day" + (feeding === "both" ? ", as if breastfeeding were not possible" : "") + ". Ready-to-feed cartons need no water and no boiling. Choose the brand yourself: it is not in the basket." });
+      if (babyAge === "6to12") extras.push({ key: "babyfood", name: "Baby food jars or pouches, 6 months plus", qty: 3 * DAYS, unit: "", note: "Three small meals a day that need no cooking. Check the age on the label." });
       extras.push({ key: "nappies", name: "Nappies", qty: 8 * DAYS, unit: "", note: "About eight a day. Adjust to your baby." });
       extras.push({ key: "babywipes", name: "Baby wipes and nappy bags", qty: ceil(DAYS * 2 / 3), unit: "packs", note: "" });
     }
@@ -111,7 +126,7 @@
     }
 
     return {
-      days: DAYS, people: people, adults: adults, children: children, gasHob: gasHob, house: house,
+      days: DAYS, people: people, adults: adults, children: children, young: young, feeding: a.baby ? feeding : "", babyAge: a.baby ? babyAge : "", gasHob: gasHob, house: house,
       water: water, food: food, kit: kit, extras: extras, power: power,
       meals: people * 3 * DAYS, itemCount: food.length + kit.length + extras.length + 1
     };
@@ -136,7 +151,7 @@
     var base = {};
     all(t).forEach(function (i) { base[i.key] = i.qty; });
     all(s).forEach(function (i) {
-      if (i.qty === null) { items.push({ key: i.key, name: i.name, qty: null, unit: "", note: "Four more days of your baby's usual amount." }); return; }
+      if (i.qty === null) { items.push({ key: i.key, name: i.name, qty: null, unit: "", note: "Four more days of your baby's usual amount. Not in the basket: choose the brand yourself." }); return; }
       var extra = i.qty - (base[i.key] || 0);
       if (extra > 0) items.push({ key: i.key, name: i.name, qty: extra, unit: i.unit, note: "" });
     });
