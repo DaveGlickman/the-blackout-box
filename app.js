@@ -3,17 +3,19 @@
 
   /* ---- Settings to fill in at launch ---- */
   var CONFIG = {
-    amazonTag: "",            // Amazon Associates UK tracking tag
+    amazonTag: "theblackoutbo-21",            // Amazon Associates UK tracking tag
     payUrl: "",               // Gumroad product link for the Household Pack
     price: "£4.99",
     packLive: false,          // true once payment is connected and the pack has been reviewed
     showCost: false,          // true once real products and prices are chosen
     stationUrl: "",           // brand affiliate link for a power station
     // One Amazon product code (ASIN) per list item. Empty ones are left out of the basket.
-    asins: { water: "", water5: "", protein: "", meals: "", fruitveg: "", bars: "", crackers: "", milk: "", spread: "", tea: "",
-             torch: "", lantern: "", batteries: "", radio: "", bank: "", firstaid: "", opener: "", blanket: "",
-             hygiene: "", matches: "", hwb: "", nappies: "", babywipes: "", box: "", labels: "",
-             docs: "", headtorch: "", loo: "", fireblanket: "", container: "", tablets: "", litter: "" },
+    asins: { water: "", water5: "", protein: "B0CB1SGMM2", meals: "B001IYOLCU", fruitveg: "B005HI81JC", bars: "", crackers: "B000MMZ9EI", milk: "", spread: "B0FMH2RDVG", tea: "B015J4XWBU",
+             torch: "B07MHX3TJL", headtorch: "B08CXZBGPB", lantern: "B0DQGDV1VX", batteries: "B094D3K2W9", radio: "B00WIF2T7C", bank: "B0FFM4BY6C", firstaid: "B07431BT96", opener: "B0D8R9QRWL", blanket: "B0DNQ7K8S1",
+             hygiene: "B019FC10OI", matches: "B0BW4ZLQPL", hwb: "B0CP5F2FLS", nappies: "", babywipes: "", box: "B00DTVXGGW", labels: "B0GSQSQCLZ",
+             docs: "B0GT8SHHV1", loo: "B0FH76MH6Y", fireblanket: "B07R8HZLGL", container: "", tablets: "", litter: "" },
+    // How many of our units one Amazon pack holds, so the basket asks for packs, not units.
+    pack: { water: 6, protein: 4, fruitveg: 12, torch: 2, headtorch: 2, batteries: 4 },
     // GUIDE PRICES IN POUNDS. Placeholders estimated by the builder, not checked against Amazon. Replace when products are chosen.
     guide: { water: 0.7, water5: 1.8, protein: 1.1, meals: 1.5, fruitveg: 0.9, bars: 0.35, crackers: 1.3, milk: 1.3, spread: 2.2, tea: 2.5,
              torch: 8, lantern: 12, batteries: 4, radio: 20, bank: 18, firstaid: 10, opener: 4, blanket: 9,
@@ -120,7 +122,7 @@
   }
   function allItems() { return result.food.concat(result.kit, result.extras); }
   function missing() {
-    var m = owned("water") ? [] : [{ key: "water", qty: result.water.bottles2L }];
+    var m = owned("water") ? [] : [{ key: "water", name: "Bottled water", qty: result.water.bottles2L }];
     allItems().forEach(function (i) { if (!owned(i.key)) m.push(i); });
     return m;
   }
@@ -130,7 +132,11 @@
   }
   function basketUrl(items) {
     return window.ThreeDays.buildBasketUrl(CONFIG.amazonTag, items.filter(function (i) { return i.qty; })
-      .map(function (i) { return { asin: CONFIG.asins[i.key], qty: i.qty }; }));
+      .map(function (i) { return { asin: CONFIG.asins[i.key], qty: Math.ceil(i.qty / (CONFIG.pack[i.key] || 1)) }; }));
+  }
+  function leftOut(items) {
+    var names = items.filter(function (i) { return i.qty !== 0 && !CONFIG.asins[i.key]; }).map(function (i) { return (i.name || "").toLowerCase(); }).filter(Boolean);
+    return names.length ? '<p class="small"><strong>Not in the basket:</strong> ' + names.join(", ") + ". Add these to your usual food shop.</p>" : "";
   }
   function basketBtn(label, items) {
     var url = basketUrl(items);
@@ -195,7 +201,7 @@
       (CONFIG.showCost ? '<div class="cost"><span>' + miss.length + " items still to get<br><span class=\"small\">Guide price. Your basket shows the exact total.</span></span><b>about £" + cost + "</b></div>"
                        : '<p><strong>' + miss.length + " items still to get.</strong></p>") +
       (basketUrl(miss) ? '<div class="noprint">' + basketBtn("Add it all to my Amazon basket", miss) + "</div>" +
-        '<p class="small">One tap. You check the basket, remove anything you do not want, and pay Amazon as usual. Ad: we earn a commission on qualifying purchases. It does not change what you pay.</p>'
+        '<p class="small">One tap. You check the basket, remove anything you do not want, and pay Amazon as usual. Ad: we earn a commission on qualifying purchases. It does not change what you pay.</p>' + leftOut(miss)
         : '<p class="small">One-tap ordering is being switched on. For now, open the detailed list below.</p>') + "</div>";
 
     h += '<details class="card"' + (basketUrl(miss) ? "" : " open") + '><summary>See the detailed list</summary>' +
