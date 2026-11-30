@@ -314,7 +314,7 @@
       (a.medical !== "none" ? "<li>What happens to the medical need you told us about?</li>" : "") +
       "</ul><p>The list answers none of these. The Household Pack answers all of them, written for your home.</p></div>";
 
-    h += '<div class="card stack noprint" id="pack-offer"><h2>Your Household Pack, ' + CONFIG.price + "</h2>" +
+    h += '<div class="card stack noprint" id="pack-offer"><h2>Your Household Pack, ' + CONFIG.price + " including VAT</h2>" +
       '<ul class="locked">' +
       "<li><strong>The manual:</strong> step-by-step instructions for every item, and what to do in the first ten minutes, the first hour and each day</li>" +
       "<li><strong>The walk-round:</strong> the things in your own home that quietly stop working, and what to do about each one</li>" +
@@ -323,7 +323,7 @@
       "<li>How to store and label it, a practice evening, a tick-off checklist and a contacts sheet</li></ul>" +
       (unlocked() ? '<button class="btn" type="button" id="open-plan">Open my Household Pack</button>'
         : CONFIG.packLive && CONFIG.payUrl ? '<a class="btn gumroad-button" data-gumroad-overlay-checkout="true" href="' + CONFIG.payUrl + '?wanted=true" rel="noopener">Get my Household Pack for ' + CONFIG.price + "</a>" +
-          '<p class="small">One payment of ' + CONFIG.price + '. Checkout opens here on this page, run by Gumroad. After paying you get a link that opens your pack, built from the answers you just gave. It includes both the 3-day pack and the 7-day plan.</p>'
+          '<p class="small">One payment of ' + CONFIG.price + ', including VAT. Nothing to download: your pack opens on this site. Checkout opens here on this page, run by Gumroad. After paying you get a link that opens your pack, built from the answers you just gave. It includes both the 3-day pack and the 7-day plan.</p>'
         : '<p><strong>Available this week.</strong></p>') + "</div>";
 
     h += safetyCard();
