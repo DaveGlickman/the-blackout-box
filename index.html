@@ -270,6 +270,19 @@ body.has-sticky{padding-bottom:7rem}
       </section>
     </div>
 
+    <!-- UNLOCK: paste the personal key from the Gumroad receipt -->
+    <div id="view-unlock" class="stack" hidden>
+      <form class="card stack" id="unlock-form" novalidate>
+        <h2>Enter your personal key</h2>
+        <p>Your key is on the page you saw straight after paying, and in your receipt email under <strong>View content</strong>. It looks like <strong>XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX</strong>.</p>
+        <label class="lab" for="unlock-key">Your key</label>
+        <input id="unlock-key" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste your key here" style="font:inherit;padding:.9rem;border:2px solid var(--line);border-radius:10px;width:100%;box-sizing:border-box">
+        <button class="btn" type="submit">Open my Household Pack</button>
+        <p id="unlock-msg" class="small" hidden></p>
+        <p class="small">Each key opens the pack on up to five devices. We check it with Gumroad, where you paid.</p>
+      </form>
+    </div>
+
     <!-- QUIZ: one question per screen -->
     <form id="view-quiz" class="stack" novalidate hidden>
       <div class="progress" aria-hidden="true"><i id="bar"></i></div>

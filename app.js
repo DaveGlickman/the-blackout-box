@@ -5,7 +5,8 @@
   var CONFIG = {
     amazonTag: "theblackoutbo-21",            // Amazon Associates UK tracking tag
     payUrl: "https://glickman3.gumroad.com/l/wugddy",
-    unlockCode: "bb-pack-7f3k9",   // carried in the link Gumroad gives buyers after payment               // Gumroad product link for the Household Pack
+    productId: "ADD_aZ27ltsqrIr855UZBg==", maxUses: 5, supportEmail: "hello@theblackoutbox.co.uk",
+    unlockCode: "",   // carried in the link Gumroad gives buyers after payment               // Gumroad product link for the Household Pack
     price: "£7.99",
     packLive: true,          // true once payment is connected and the pack has been reviewed
     showCost: false,          // true once real products and prices are chosen
@@ -120,12 +121,13 @@
   var HERO_S = "The government has asked every UK household to be ready for three days. Take the free one-minute home check and see exactly what yours is missing.";
   function show(name) {
     curView = name;
-    ["home", "quiz", "list", "plan"].forEach(function (v) { $("view-" + v).hidden = v !== name; });
+    ["home", "quiz", "list", "plan", "unlock"].forEach(function (v) { $("view-" + v).hidden = v !== name; });
     $("hero-start").hidden = name !== "home"; $("hero-ticks").hidden = name !== "home";
     sticky(name);
     var t = $("mast-title"), s = $("mast-sub");
     if (name === "home") { t.innerHTML = HERO_T; s.textContent = HERO_S; }
     else if (name === "quiz") { t.innerHTML = "Your free <em>home check</em>"; s.textContent = "A few taps and it is yours."; }
+    else if (name === "unlock") { t.innerHTML = "Open your <em>Household Pack</em>"; s.textContent = "Paste the personal key from your receipt."; }
     else if (name === "list") { t.innerHTML = "Your <em>home check</em> result"; s.textContent = "For " + who() + ". Here is where you stand and what closes the gap."; }
     else { t.innerHTML = "Your <em>Household Pack</em>"; s.textContent = "For " + who() + ". The manual for your kit, and the seven-day plan."; }
     window.scrollTo(0, 0);
@@ -133,7 +135,7 @@
   function go(name) { if (location.hash !== "#" + name) location.hash = name; else show(name); }
   function route() {
     var h = (location.hash || "").replace("#", "");
-    if ((h === "list" || (h === "plan" && unlocked())) && result) show(h); else if (h === "quiz") show("quiz"); else show("home");
+    if ((h === "list" || (h === "plan" && unlocked())) && result) show(h); else if (h === "quiz") show("quiz"); else if (h === "unlock") show("unlock"); else show("home");
   }
   window.addEventListener("hashchange", route);
 
@@ -323,8 +325,9 @@
       "<li>How to store and label it, a practice evening, a tick-off checklist and a contacts sheet</li></ul>" +
       (unlocked() ? '<button class="btn" type="button" id="open-plan">Open my Household Pack</button>'
         : CONFIG.packLive && CONFIG.payUrl ? '<a class="btn gumroad-button" data-gumroad-overlay-checkout="true" href="' + CONFIG.payUrl + '?wanted=true" rel="noopener">Get my Household Pack for ' + CONFIG.price + "</a>" +
-          '<p class="small">One payment of ' + CONFIG.price + ', including VAT. Nothing to download: your pack opens on this site. Checkout opens here on this page, run by Gumroad. After paying you get a link that opens your pack, built from the answers you just gave. It includes both the 3-day pack and the 7-day plan.</p>'
-        : '<p><strong>Available this week.</strong></p>') + "</div>";
+          '<p class="small">One payment of ' + CONFIG.price + ', including VAT. Nothing to download: your pack opens on this site. Checkout opens here on this page, run by Gumroad. After paying you get a personal key. Paste it here and your pack opens, built from the answers you just gave. It includes both the 3-day pack and the 7-day plan.</p>'
+        : '<p><strong>Available this week.</strong></p>') +
+      (unlocked() ? "" : '<p class="small"><a href="#unlock">Already bought it? Enter your key</a></p>') + "</div>";
 
     h += safetyCard();
     h += '<button class="btn ghost noprint" type="button" id="back-quiz">Change my answers</button>';
@@ -744,6 +747,33 @@
     return h;
   }
 
+  /* ---- Unlock with the buyer's personal Gumroad key ---- */
+  function openPack() {
+    var saved = store("bb_answers");
+    if (saved) { try { build(JSON.parse(saved)); go("plan"); return; } catch (e) {} }
+    wantPack = true; showStep(0); go("quiz");
+  }
+  function unlockMsg(t, bad) { var m = $("unlock-msg"); m.textContent = t; m.className = bad ? "note-box" : "small"; m.hidden = !t; }
+  $("unlock-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var key = ($("unlock-key").value || "").trim().toUpperCase();
+    if (!key) { unlockMsg("Paste your key first. It is on the page you see after paying, and looks like XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX.", true); return; }
+    if (store("bb_key") === key && unlocked()) { openPack(); return; }
+    unlockMsg("Checking your key…", false);
+    var body = new URLSearchParams();
+    body.append("product_id", CONFIG.productId); body.append("license_key", key); body.append("increment_uses_count", "true");
+    fetch("https://api.gumroad.com/v2/licenses/verify", { method: "POST", body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var p = (j && j.purchase) || {};
+        if (!j || !j.success) { unlockMsg("That key was not recognised. Copy it again from your receipt page and paste it here. Need help? Email " + CONFIG.supportEmail + ".", true); return; }
+        if (p.refunded || p.chargebacked || p.disputed) { unlockMsg("This purchase was refunded, so the key no longer works.", true); return; }
+        if (j.uses > CONFIG.maxUses) { unlockMsg("This key has already been used on " + CONFIG.maxUses + " devices, which is the limit. Email " + CONFIG.supportEmail + " and we will sort it out.", true); return; }
+        store("bb_unlocked", "1"); store("bb_key", key); unlockMsg("", false); openPack();
+      })
+      .catch(function () { unlockMsg("We could not check your key just now. Check your connection and try again.", true); });
+  });
+
   function loadStock() {
     try {
       fetch("stock.json?" + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
@@ -757,13 +787,6 @@
 
   (function boot() {
     var qs = location.search || "";
-    if (qs.indexOf("k=" + CONFIG.unlockCode) > -1) {
-      store("bb_unlocked", "1");
-      try { history.replaceState(null, "", location.pathname); } catch (e) {}
-      var saved = store("bb_answers");
-      if (saved) { try { build(JSON.parse(saved)); location.hash = "plan"; show("plan"); return; } catch (e) {} }
-      wantPack = true; showStep(0); location.hash = "quiz"; show("quiz"); return;
-    }
     var prev = store("bb_answers");
     if (prev && (location.hash === "#list" || location.hash === "#plan")) { try { build(JSON.parse(prev)); } catch (e) {} }
     route();
