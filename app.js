@@ -4,18 +4,19 @@
   /* ---- Settings to fill in at launch ---- */
   var CONFIG = {
     amazonTag: "theblackoutbo-21",            // Amazon Associates UK tracking tag
-    payUrl: "",               // Gumroad product link for the Household Pack
-    price: "£4.99",
+    payUrl: "https://glickman3.gumroad.com/l/wugddy",
+    unlockCode: "bb-pack-7f3k9",   // carried in the link Gumroad gives buyers after payment               // Gumroad product link for the Household Pack
+    price: "£7.99",
     packLive: false,          // true once payment is connected and the pack has been reviewed
     showCost: false,          // true once real products and prices are chosen
     stationUrl: "",           // brand affiliate link for a power station
     // One Amazon product code (ASIN) per list item. Empty ones are left out of the basket.
-    asins: { water: "", water5: "", protein: "B0CB1SGMM2", meals: "B001IYOLCU", fruitveg: "B005HI81JC", bars: "", crackers: "B000MMZ9EI", milk: "", spread: "B0FMH2RDVG", tea: "B015J4XWBU",
+    asins: { water: "B0DLP2LW2H", water5: "B0H367T3LR", protein: "B0CB1SGMM2", meals: "B001IYOLCU", fruitveg: "B005HI81JC", bars: "B0077PQGLS", crackers: "B000MMZ9EI", milk: "B0F39KY6JN", spread: "B0FMH2RDVG", tea: "B015J4XWBU",
              torch: "B07MHX3TJL", headtorch: "B08CXZBGPB", lantern: "B0DQGDV1VX", batteries: "B094D3K2W9", radio: "B00WIF2T7C", bank: "B0FFM4BY6C", firstaid: "B07431BT96", opener: "B0D8R9QRWL", blanket: "B0DNQ7K8S1",
-             hygiene: "B019FC10OI", matches: "B0BW4ZLQPL", hwb: "B0CP5F2FLS", nappies: "", babywipes: "", box: "B00DTVXGGW", labels: "B0GSQSQCLZ",
-             docs: "B0GT8SHHV1", loo: "B0FH76MH6Y", fireblanket: "B07R8HZLGL", container: "", tablets: "", litter: "" },
+             hygiene: ["B019FC10OI", "B0F79PD6X8", "B0829BFQ4Z"], matches: "B0BW4ZLQPL", hwb: "B0CP5F2FLS", nappies: "", babywipes: "B0FFTNGFM9", box: "B00DTVXGGW", labels: "B0GSQSQCLZ",
+             docs: "B0GT8SHHV1", loo: "B0FH76MH6Y", fireblanket: "B07R8HZLGL", container: "B0HP7ZS616", tablets: "B0BT4YGHYS", litter: "B014PCXKNW" },
     // How many of our units one Amazon pack holds, so the basket asks for packs, not units.
-    pack: { water: 6, protein: 4, fruitveg: 12, torch: 2, headtorch: 2, batteries: 4 },
+    pack: { water: 6, water5: 3, protein: 4, fruitveg: 12, torch: 2, headtorch: 2, batteries: 4, milk: 6, bars: 18, container: 2, babywipes: 18 },
     // GUIDE PRICES IN POUNDS. Placeholders estimated by the builder, not checked against Amazon. Replace when products are chosen.
     guide: { water: 0.7, water5: 1.8, protein: 1.1, meals: 1.5, fruitveg: 0.9, bars: 0.35, crackers: 1.3, milk: 1.3, spread: 2.2, tea: 2.5,
              torch: 8, lantern: 12, batteries: 4, radio: 20, bank: 18, firstaid: 10, opener: 4, blanket: 9,
@@ -65,13 +66,22 @@
     window.scrollTo(0, 0);
   }
   function advance() { if (cur < steps.length - 1) showStep(cur + 1); else finish(); }
-  function finish() {
-    result = window.ThreeDays.compute(answers());
-    result.answers = answers();
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function unlocked() { return store("bb_unlocked") === "1"; }
+  function build(a) {
+    result = window.ThreeDays.compute(a);
+    result.answers = a;
     renderList();
     renderPlan();
-    go("list");
   }
+  function finish() {
+    var a = answers();
+    store("bb_answers", JSON.stringify(a));
+    build(a);
+    go(unlocked() && wantPack ? "plan" : "list");
+    wantPack = false;
+  }
+  var wantPack = false;
   steps.forEach(function (el) {
     Array.prototype.forEach.call(el.querySelectorAll('input[type="radio"]'), function (inp) {
       inp.addEventListener("click", function () { setTimeout(advance, 180); });
@@ -100,7 +110,7 @@
   function go(name) { if (location.hash !== "#" + name) location.hash = name; else show(name); }
   function route() {
     var h = (location.hash || "").replace("#", "");
-    if ((h === "list" || (h === "plan" && CONFIG.packLive)) && result) show(h); else if (h === "quiz") show("quiz"); else show("home");
+    if ((h === "list" || (h === "plan" && unlocked())) && result) show(h); else if (h === "quiz") show("quiz"); else show("home");
   }
   window.addEventListener("hashchange", route);
 
@@ -131,11 +141,15 @@
     return Math.round(t / 5) * 5;
   }
   function basketUrl(items) {
-    return window.ThreeDays.buildBasketUrl(CONFIG.amazonTag, items.filter(function (i) { return i.qty; })
-      .map(function (i) { return { asin: CONFIG.asins[i.key], qty: Math.ceil(i.qty / (CONFIG.pack[i.key] || 1)) }; }));
+    var out = [];
+    items.filter(function (i) { return i.qty; }).forEach(function (i) {
+      var q = Math.ceil(i.qty / (CONFIG.pack[i.key] || 1));
+      [].concat(CONFIG.asins[i.key] || []).forEach(function (a) { out.push({ asin: a, qty: q }); });
+    });
+    return window.ThreeDays.buildBasketUrl(CONFIG.amazonTag, out);
   }
   function leftOut(items) {
-    var names = items.filter(function (i) { return i.qty !== 0 && !CONFIG.asins[i.key]; }).map(function (i) { return (i.name || "").toLowerCase(); }).filter(Boolean);
+    var names = items.filter(function (i) { return i.qty !== 0 && !(CONFIG.asins[i.key] && CONFIG.asins[i.key].length); }).map(function (i) { return (i.name || "").toLowerCase(); }).filter(Boolean);
     return names.length ? '<p class="small"><strong>Not in the basket:</strong> ' + names.join(", ") + ". Add these to your usual food shop.</p>" : "";
   }
   function basketBtn(label, items) {
@@ -237,14 +251,20 @@
       "<li><strong>Your 7-day plan:</strong> day-by-day actions, a seven-day menu from your tins, a water ration, a battery budget, the toilet plan, and when to leave</li>" +
       "<li><strong>A one-tap top-up basket</strong> that takes your kit from three days to seven</li>" +
       "<li>How to store and label it, a practice evening, a tick-off checklist and a contacts sheet</li></ul>" +
-      (CONFIG.packLive && CONFIG.payUrl ? '<a class="btn" href="' + CONFIG.payUrl + '" rel="noopener" target="_blank">Get my Household Pack for ' + CONFIG.price + "</a>"
-        : '<p><strong>Available this week.</strong> The pack is being checked before release.</p>') + "</div>";
+      (unlocked() ? '<button class="btn" type="button" id="open-plan">Open my Household Pack</button>'
+        : CONFIG.packLive && CONFIG.payUrl ? '<a class="btn" href="' + CONFIG.payUrl + '" rel="noopener">Get my Household Pack for ' + CONFIG.price + "</a>" +
+          '<p class="small">One payment. Secure checkout by Gumroad. After paying you get a link straight back to your pack, built from the answers you just gave.</p>'
+        : '<p><strong>Available this week.</strong></p>') + "</div>";
 
     h += '<div class="note-box"><strong>Two safety rules, free for everyone:</strong> use torches, not candles. And never bring a barbecue, camping stove or generator indoors. They give off carbon monoxide.</div>';
     h += '<button class="btn ghost noprint" type="button" id="back-quiz">Change my answers</button>';
     $("view-list").innerHTML = h;
 
-    $("see-seven").addEventListener("click", function () { $("pack-offer").scrollIntoView({ block: "start" }); });
+    var op = $("open-plan"); if (op) op.addEventListener("click", function () { go("plan"); });
+    $("see-seven").addEventListener("click", function () {
+      if (unlocked()) { go("plan"); setTimeout(function () { var el = $("seven"); if (el) el.scrollIntoView({ block: "start" }); }, 80); }
+      else $("pack-offer").scrollIntoView({ block: "start" });
+    });
     $("back-quiz").addEventListener("click", startQuiz);
   }
 
@@ -263,6 +283,8 @@
     var nb = r.kit.filter(function (i) { return i.key === "box"; })[0].qty;
     var flat = a.home === "flat";
 
+    h += '<div class="card stack noprint"><p><strong>Print this and keep it in Box 1.</strong> A phone with a flat battery cannot show it to you.</p><button class="btn" type="button" id="print-pack">Print my pack</button><p class="small">On a phone, choose Print from the share menu, or Save as PDF.</p></div>';
+    h += '<p class="small">This pack is general guidance drawn from official UK advice. It is not medical or professional advice. Follow instructions from the emergency services and your own clinicians first.</p>';
     h += '<h2 class="part">Part 1. The manual</h2>';
 
     h += sec("Set up this weekend: about one hour", ul([
@@ -500,6 +522,7 @@
     h += '<button class="btn ghost noprint" type="button" id="back-list">Back to my result</button>';
     $("view-plan").innerHTML = h;
     $("back-list").addEventListener("click", function () { go("list"); });
+    $("print-pack").addEventListener("click", function () { try { window.print(); } catch (e) {} });
   }
 
   function sevenDay(r, a, top, s7, flat) {
@@ -586,5 +609,17 @@
     return h;
   }
 
-  route();
+  (function boot() {
+    var qs = location.search || "";
+    if (qs.indexOf("k=" + CONFIG.unlockCode) > -1) {
+      store("bb_unlocked", "1");
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      var saved = store("bb_answers");
+      if (saved) { try { build(JSON.parse(saved)); location.hash = "plan"; show("plan"); return; } catch (e) {} }
+      wantPack = true; showStep(0); location.hash = "quiz"; show("quiz"); return;
+    }
+    var prev = store("bb_answers");
+    if (prev && (location.hash === "#list" || location.hash === "#plan")) { try { build(JSON.parse(prev)); } catch (e) {} }
+    route();
+  })();
 })();
