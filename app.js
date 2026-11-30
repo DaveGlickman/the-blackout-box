@@ -252,8 +252,8 @@
       "<li><strong>A one-tap top-up basket</strong> that takes your kit from three days to seven</li>" +
       "<li>How to store and label it, a practice evening, a tick-off checklist and a contacts sheet</li></ul>" +
       (unlocked() ? '<button class="btn" type="button" id="open-plan">Open my Household Pack</button>'
-        : CONFIG.packLive && CONFIG.payUrl ? '<a class="btn" href="' + CONFIG.payUrl + '" rel="noopener">Get my Household Pack for ' + CONFIG.price + "</a>" +
-          '<p class="small">One payment. Secure checkout by Gumroad. After paying you get a link straight back to your pack, built from the answers you just gave.</p>'
+        : CONFIG.packLive && CONFIG.payUrl ? '<a class="btn gumroad-button" data-gumroad-overlay-checkout="true" href="' + CONFIG.payUrl + '?wanted=true" rel="noopener">Get my Household Pack for ' + CONFIG.price + "</a>" +
+          '<p class="small">One payment of ' + CONFIG.price + '. Checkout opens here on this page, run by Gumroad. After paying you get a link that opens your pack, built from the answers you just gave. It includes both the 3-day pack and the 7-day plan.</p>'
         : '<p><strong>Available this week.</strong></p>') + "</div>";
 
     h += '<div class="note-box"><strong>Two safety rules, free for everyone:</strong> use torches, not candles. And never bring a barbecue, camping stove or generator indoors. They give off carbon monoxide.</div>';
@@ -262,7 +262,7 @@
 
     var op = $("open-plan"); if (op) op.addEventListener("click", function () { go("plan"); });
     $("see-seven").addEventListener("click", function () {
-      if (unlocked()) { go("plan"); setTimeout(function () { var el = $("seven"); if (el) el.scrollIntoView({ block: "start" }); }, 80); }
+      if (unlocked()) { go("plan"); packTab("seven"); }
       else $("pack-offer").scrollIntoView({ block: "start" });
     });
     $("back-quiz").addEventListener("click", startQuiz);
@@ -283,9 +283,12 @@
     var nb = r.kit.filter(function (i) { return i.key === "box"; })[0].qty;
     var flat = a.home === "flat";
 
-    h += '<div class="card stack noprint"><p><strong>Print this and keep it in Box 1.</strong> A phone with a flat battery cannot show it to you.</p><button class="btn" type="button" id="print-pack">Print my pack</button><p class="small">On a phone, choose Print from the share menu, or Save as PDF.</p></div>';
+    h += '<div class="seg noprint" role="tablist"><button type="button" class="segbtn on" id="tab-three">Your 3-day pack</button><button type="button" class="segbtn" id="tab-seven">Your 7-day plan</button></div>';
+    h += '<div class="card stack noprint"><p><strong>Print it and keep it in Box 1.</strong> A phone with a flat battery cannot show it to you.</p><button class="btn" type="button" id="print-pack">Print my 3-day pack</button><p class="small">On a phone, choose Print from the share menu, or Save as PDF. The 3-day pack and the 7-day plan print separately.</p></div>';
     h += '<p class="small">This pack is general guidance drawn from official UK advice. It is not medical or professional advice. Follow instructions from the emergency services and your own clinicians first.</p>';
-    h += '<h2 class="part">Part 1. The manual</h2>';
+    h += '<div id="part-three">';
+    h += '<h2 class="part">The manual: your first three days</h2>';
+
 
     h += sec("Set up this weekend: about one hour", ul([
       "Buy what is on your list. Skip anything you already own, but check that it works.",
@@ -501,9 +504,10 @@
     }
     h += sec("Do you need a power station?", pv);
 
+    h += '</div><div id="part-seven" hidden>';
     h += sevenDay(r, a, top, s7, flat);
-
-    h += '<h2 class="part">Part 3. Checklist and contacts</h2>';
+    h += '</div><div id="part-both">';
+    h += '<h2 class="part">Checklist and contacts</h2>';
     var checks = [w.bottles2L + " two-litre bottles of water"]
       .concat(allItems().map(function (i) { return (i.qty === null ? "Three days of " : i.qty + " × ") + i.name.toLowerCase(); }))
       .concat(["Cash in small notes and coins", "Paper copies of ID, insurance and prescriptions", "Contacts sheet filled in", "105 saved in every phone",
@@ -519,16 +523,28 @@
     h += sec("Your contacts sheet", "<p>Copy this onto paper and keep it in the box. A phone with a flat battery cannot show you a number.</p>" +
       '<div class="sheet">' + lines.map(function (l) { return "<div><b>" + l + "</b><span>" + (fixed[l] || "") + "</span></div>"; }).join("") + "</div>", true);
 
+    h += '</div>';
     h += '<button class="btn ghost noprint" type="button" id="back-list">Back to my result</button>';
     $("view-plan").innerHTML = h;
+    $("tab-three").addEventListener("click", function () { packTab("three"); });
+    $("tab-seven").addEventListener("click", function () { packTab("seven"); });
     $("back-list").addEventListener("click", function () { go("list"); });
     $("print-pack").addEventListener("click", function () { try { window.print(); } catch (e) {} });
+  }
+
+  function packTab(which) {
+    var seven = which === "seven";
+    $("part-three").hidden = seven; $("part-seven").hidden = !seven;
+    $("tab-three").classList.toggle("on", !seven); $("tab-seven").classList.toggle("on", seven);
+    $("print-pack").textContent = seven ? "Print my 7-day plan" : "Print my 3-day pack";
+    window.scrollTo(0, 0);
   }
 
   function sevenDay(r, a, top, s7, flat) {
     var ppl = r.people, topItems = [{ key: "water5", qty: top.bottles5L }].concat(top.items);
     top.items.forEach(function (i) { i.topup = true; });
-    var h = '<h2 class="part" id="seven">Part 2. Your seven-day plan</h2>';
+    var h = '<h2 class="part" id="seven">Your seven-day plan</h2>';
+    var fullSeven = [{ key: "water5", name: "Bottled water", qty: Math.ceil(s7.water.total / 5) }].concat(s7.food, s7.kit, s7.extras);
 
     h += sec("Why seven days is a different problem",
       "<p>The government asks every home to be ready for three days. Its National Risk Register also describes a worst case: a failure of the whole national grid, in winter. In that scenario small areas come back within hours, a large share of the country within a few days, and the rest within <strong>up to seven days</strong>. It rates this as low likelihood.</p>" +
@@ -604,7 +620,8 @@
       '<ul class="items"><li><div class="qty">' + top.bottles5L + '<small>5-litre bottles</small></div><div><strong>Still bottled water</strong><span class="note">' + top.litres + " litres more. Five-litre bottles stack better than small ones.</span></div></li>" +
       top.items.map(row).join("") + "</ul>" +
       (CONFIG.showCost ? '<div class="cost"><span>Guide price<br><span class="small">Your basket shows the exact total.</span></span><b>about £' + guideCost(topItems) + "</b></div>" : "") +
-      '<div class="noprint">' + basketBtn("Add the seven-day top-up to my Amazon basket", topItems) + "</div>" +
+      '<div class="noprint stack">' + basketBtn("I have my 3-day kit: add the top-up", topItems) +
+        basketBtn("Starting from scratch: add the full 7-day kit", fullSeven) + "</div>" +
       '<p class="small">Ad: we earn a commission from Amazon on qualifying purchases.</p>', true);
     return h;
   }

@@ -110,6 +110,10 @@ footer .wrap{display:flex;flex-direction:column;gap:.5rem}
 .plainlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
 .plainlist li{padding:.7rem 0;border-top:1px solid var(--line)}
 .plainlist li:first-child{border-top:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.segbtn{font-family:var(--display);font-weight:800;font-size:1.05rem;padding:.9rem .5rem;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+.segbtn.on{background:var(--mast);color:var(--mast-ink);border-color:var(--mast);box-shadow:inset 0 -6px 0 var(--accent)}
+.stack.noprint .btn + .btn{margin-top:.2rem}
 .clock{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-left:4px solid var(--accent);margin-left:.3rem}
 .clock li{padding:.55rem 0 .55rem 1rem;display:flex;flex-direction:column}
 .clock b{font-family:var(--display);font-size:1.15rem}
@@ -336,6 +340,7 @@ body.has-sticky{padding-bottom:7rem}
   </div>
 </footer>
 
+<script src="https://gumroad.com/js/gumroad.js"></script>
 <script src="logic.js"></script>
 <script src="app.js"></script>
 </body>
