@@ -160,9 +160,8 @@ details.card h3{margin-top:1rem}
 .scrollx{overflow-x:auto}
 .opts.col{flex-direction:column}
 .opts.col .opt span{text-align:left;padding:1rem 1.1rem;font-size:1.15rem}
-.q legend{width:100%;margin-bottom:.7rem;float:left}
-.q legend+*{clear:both}
-fieldset.q{min-width:0}
+fieldset.q{min-width:0;margin:0}
+.q .qh{margin:0 0 .9rem}
 .progress{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
 .progress i{display:block;height:100%;width:16%;background:var(--accent);border-right:3px solid var(--mast)}
 .sticky{position:fixed;left:0;right:0;bottom:0;background:var(--mast);padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));border-top:4px solid var(--accent);z-index:5}
@@ -311,8 +310,8 @@ body.has-sticky{padding-bottom:7rem}
         <button class="btn next" type="button">Next</button>
       </div>
 
-      <fieldset class="card q qstep" hidden>
-        <legend><h2>Is there a baby under 1?</h2></legend>
+      <fieldset role="group" class="card q qstep" hidden>
+        <h2 class="qh">Is there a baby under 1?</h2>
         <div class="opts col">
           <label class="opt"><input type="radio" name="baby" id="baby-no" value="no"><span>No</span></label>
           <label class="opt"><input type="radio" name="baby" id="baby-u6" value="u6"><span>Yes, under 6 months</span></label>
@@ -320,8 +319,8 @@ body.has-sticky{padding-bottom:7rem}
         </div>
       </fieldset>
 
-      <fieldset class="card q qstep" data-if="baby" hidden>
-        <legend><h2>How is your baby fed?</h2></legend>
+      <fieldset role="group" class="card q qstep" data-if="baby" hidden>
+        <h2 class="qh">How is your baby fed?</h2>
         <div class="opts col">
           <label class="opt"><input type="radio" name="feeding" id="feed-breast" value="breast"><span>Breastfed</span></label>
           <label class="opt"><input type="radio" name="feeding" id="feed-formula" value="formula"><span>Formula</span></label>
@@ -329,8 +328,8 @@ body.has-sticky{padding-bottom:7rem}
         </div>
       </fieldset>
 
-      <fieldset class="card q qstep" hidden>
-        <legend><h2>Is anyone at home pregnant?</h2></legend>
+      <fieldset role="group" class="card q qstep" hidden>
+        <h2 class="qh">Is anyone at home pregnant?</h2>
         <div class="opts col">
           <label class="opt"><input type="radio" name="pregnant" id="preg-no" value="no"><span>No</span></label>
           <label class="opt"><input type="radio" name="pregnant" id="preg-yes" value="yes"><span>Yes</span></label>
@@ -338,8 +337,8 @@ body.has-sticky{padding-bottom:7rem}
         <p class="hint">It changes the food list and the advice in your pack.</p>
       </fieldset>
 
-      <fieldset class="card q qstep" hidden>
-        <legend><h2>Any pets?</h2></legend>
+      <fieldset role="group" class="card q qstep" hidden>
+        <h2 class="qh">Any pets?</h2>
         <div class="opts col">
           <label class="opt"><input type="checkbox" id="pet-dog"><span>Dog</span></label>
           <label class="opt"><input type="checkbox" id="pet-cat"><span>Cat</span></label>
@@ -348,8 +347,8 @@ body.has-sticky{padding-bottom:7rem}
         <p class="hint">Leave both blank if you have none.</p>
       </fieldset>
 
-      <fieldset class="card q qstep" hidden>
-        <legend><h2>Where in the UK do you live?</h2></legend>
+      <fieldset role="group" class="card q qstep" hidden>
+        <h2 class="qh">Where in the UK do you live?</h2>
         <div class="opts col">
           <label class="opt"><input type="radio" name="nation" id="nat-eng" value="eng"><span>England</span></label>
           <label class="opt"><input type="radio" name="nation" id="nat-sco" value="sco"><span>Scotland</span></label>
@@ -359,16 +358,16 @@ body.has-sticky{padding-bottom:7rem}
         <p class="hint">The emergency numbers are different in Northern Ireland.</p>
       </fieldset>
 
-      <fieldset class="card q qstep" hidden>
-        <legend><h2>What kind of home?</h2></legend>
+      <fieldset role="group" class="card q qstep" hidden>
+        <h2 class="qh">What kind of home?</h2>
         <div class="opts col">
           <label class="opt"><input type="radio" name="home" id="home-house" value="house"><span>House or bungalow</span></label>
           <label class="opt"><input type="radio" name="home" id="home-flat" value="flat"><span>Flat</span></label>
         </div>
       </fieldset>
 
-      <fieldset class="card q qstep" hidden>
-        <legend><h2>What do you cook on?</h2></legend>
+      <fieldset role="group" class="card q qstep" hidden>
+        <h2 class="qh">What do you cook on?</h2>
         <div class="opts col">
           <label class="opt"><input type="radio" name="hob" id="hob-gas" value="gas"><span>Gas hob</span></label>
           <label class="opt"><input type="radio" name="hob" id="hob-electric" value="electric"><span>Electric or induction</span></label>
@@ -376,8 +375,8 @@ body.has-sticky{padding-bottom:7rem}
         <p class="hint">A gas hob ring can sometimes be lit by hand in a power cut. An electric one cannot be used at all.</p>
       </fieldset>
 
-      <fieldset class="card q qstep" hidden>
-        <legend><h2>Does anyone at home rely on any of these?</h2></legend>
+      <fieldset role="group" class="card q qstep" hidden>
+        <h2 class="qh">Does anyone at home rely on any of these?</h2>
         <div class="opts col">
           <label class="opt"><input type="radio" name="medical" id="med-none" value="none"><span>None of these</span></label>
           <label class="opt"><input type="radio" name="medical" id="med-fridge" value="fridge"><span>Medicine kept in the fridge</span></label>
@@ -386,8 +385,8 @@ body.has-sticky{padding-bottom:7rem}
         </div>
       </fieldset>
 
-      <fieldset class="card q qstep" hidden>
-        <legend><h2>Last one. Which of these are in your home right now?</h2></legend>
+      <fieldset role="group" class="card q qstep" hidden>
+        <h2 class="qh">Last one. Which of these are in your home right now?</h2>
         <p class="hint">Be honest. Only tick it if you could find it in the dark and it works.</p>
         <div class="opts col">
           <label class="opt"><input type="checkbox" id="have-torch"><span>A torch with working batteries</span></label>

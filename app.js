@@ -287,7 +287,7 @@
       (CONFIG.showCost ? '<div class="cost"><span>' + miss.length + " items still to get<br><span class=\"small\">Guide price. Your basket shows the exact total.</span></span><b>about £" + cost + "</b></div>"
                        : '<p><strong>' + miss.length + " items still to get.</strong></p>") +
       (basketUrl(miss) ? '<div class="noprint stack" id="basket-btns">' + basketBtn("Add it all to my Amazon basket", miss) + "</div>" +
-        '<p class="small">One tap. You check the basket, remove anything you do not want, and pay Amazon as usual. Ad: we earn a commission on qualifying purchases. It does not change what you pay.</p><p class="small"><strong>If Amazon says an item is unavailable,</strong> it leaves that item out and names it on its page. Everything else still goes in. Use the detailed list below to pick a substitute.</p>' + leftOut(miss)
+        '<p class="small"><strong>What happens next:</strong> Amazon opens and shows the items. Tap its yellow <strong>Add to basket</strong> button to confirm. Amazon always asks this; we cannot skip it for you.</p><p class="small">You check the basket, remove anything you do not want, and pay Amazon as usual. Ad: we earn a commission on qualifying purchases. It does not change what you pay.</p><p class="small"><strong>If Amazon says an item is unavailable,</strong> it leaves that item out and names it on its page. Everything else still goes in. Use the detailed list below to pick a substitute.</p>' + leftOut(miss)
         : '<p class="small">One-tap ordering is being switched on. For now, open the detailed list below.</p>') + "</div>";
 
     h += '<details class="card"' + (basketUrl(miss) ? "" : " open") + '><summary>See the detailed list</summary>' +
