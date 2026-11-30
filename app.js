@@ -140,21 +140,34 @@
     var t = 0; items.forEach(function (i) { if (i.qty && CONFIG.guide[i.key]) t += i.qty * CONFIG.guide[i.key]; });
     return Math.round(t / 5) * 5;
   }
-  function basketUrl(items) {
+  // Amazon's add-to-basket link shows at most 25 products, so longer lists are split and the most important go first.
+  var PRIORITY = ["water", "water5", "protein", "meals", "fruitveg", "bars", "crackers", "milk", "torch", "headtorch", "lantern", "batteries", "radio", "bank",
+                  "firstaid", "opener", "blanket", "loo", "hygiene", "fireblanket", "box", "docs", "labels", "container", "nappies", "babywipes", "hwb", "tablets", "litter", "spread", "matches", "tea"];
+  var LINK_MAX = 25;
+  function basketUrls(items) {
     var out = [];
-    items.filter(function (i) { return i.qty; }).forEach(function (i) {
+    items.filter(function (i) { return i.qty; }).slice().sort(function (x, y) {
+      var a = PRIORITY.indexOf(x.key), b = PRIORITY.indexOf(y.key); return (a < 0 ? 99 : a) - (b < 0 ? 99 : b);
+    }).forEach(function (i) {
       var q = Math.ceil(i.qty / (CONFIG.pack[i.key] || 1));
       [].concat(CONFIG.asins[i.key] || []).forEach(function (a) { out.push({ asin: a, qty: q }); });
     });
-    return window.ThreeDays.buildBasketUrl(CONFIG.amazonTag, out);
+    var urls = [];
+    for (var n = 0; n < out.length; n += LINK_MAX) urls.push({ url: window.ThreeDays.buildBasketUrl(CONFIG.amazonTag, out.slice(n, n + LINK_MAX)), count: Math.min(LINK_MAX, out.length - n) });
+    return urls.filter(function (u) { return u.url; });
   }
+  function basketUrl(items) { var u = basketUrls(items); return u.length ? u[0].url : null; }
   function leftOut(items) {
     var names = items.filter(function (i) { return i.qty !== 0 && !(CONFIG.asins[i.key] && CONFIG.asins[i.key].length); }).map(function (i) { return (i.name || "").toLowerCase(); }).filter(Boolean);
     return names.length ? '<p class="small"><strong>Not in the basket:</strong> ' + names.join(", ") + ". Add these to your usual food shop.</p>" : "";
   }
   function basketBtn(label, items) {
-    var url = basketUrl(items);
-    return url ? '<a class="btn" href="' + url + '" rel="sponsored noopener" target="_blank">' + label + "</a>" : "";
+    var u = basketUrls(items);
+    if (!u.length) return "";
+    var h = '<a class="btn" href="' + u[0].url + '" rel="sponsored noopener" target="_blank">' + label + "</a>";
+    for (var n = 1; n < u.length; n++) h += '<a class="btn ghost" href="' + u[n].url + '" rel="sponsored noopener" target="_blank">Then add the last ' + u[n].count + " items</a>" +
+      '<p class="small">Amazon takes 25 products per tap, so the last few go in with a second tap.</p>';
+    return h;
   }
   function sticky(name) {
     var el = $("sticky"), html = "";
