@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A free one-minute home check for UK households: see what your home needs to manage three days without power, based on the government's Be Ready advice.">
+<title>The Blackout Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: one narrow, large-type column a 65-year-old can use on a phone; navy masthead with a torch-beam yellow as the only accent. */
+  --bg:#EDF0F3; --surface:#FFFFFF; --ink:#0E1B2C; --muted:#4A5A6C; --line:#C9D2DC;
+  --mast:#0E1B2C; --mast-ink:#F3F6F9; --accent:#FFD60A; --accent-ink:#0E1B2C;
+  --ok:#17663A; --warn:#8A4B00; --warn-bg:#FFF1D6; --bad:#B3261E; --bad-bg:#FDE9E7;
+  --display:"Bricolage Grotesque","Arial Black",Arial,sans-serif;
+  --body:"Atkinson Hyperlegible",Verdana,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A121C; --surface:#131E2B; --ink:#EAF0F6; --muted:#A3B2C2; --line:#2B3A4B;
+    --mast:#060C13; --mast-ink:#F3F6F9; --ok:#6FD39A; --warn:#FFC670; --warn-bg:#2E2412; --bad:#FF8A80; --bad-bg:#3A1917; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0A121C; --surface:#131E2B; --ink:#EAF0F6; --muted:#A3B2C2; --line:#2B3A4B;
+  --mast:#060C13; --mast-ink:#F3F6F9; --ok:#6FD39A; --warn:#FFC670; --warn-bg:#2E2412; --bad:#FF8A80; --bad-bg:#3A1917; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.125rem;line-height:1.55}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,7vw,3.1rem);font-weight:800}
+h2{font-size:1.6rem;font-weight:800}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:44rem;margin:0 auto;padding:0 1.1rem}
+.mast{background:var(--mast);color:var(--mast-ink);padding:1.4rem 0 1.8rem;border-bottom:6px solid var(--accent)}
+.mast .wrap{display:flex;flex-direction:column;gap:.8rem}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--display);font-weight:800;font-size:1.1rem;letter-spacing:.01em}
+.brand i{width:1.5rem;height:1.5rem;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 5px rgba(255,214,10,.25)}
+.trial{margin-left:auto;font-family:var(--body);font-size:.8rem;font-weight:700;background:var(--accent);color:var(--accent-ink);padding:.15rem .55rem;border-radius:3px}
+.mast p{color:#C6D2DE;max-width:36rem}
+.mast h1 em{font-style:normal;color:var(--accent)}
+main{padding:1.6rem 0 3rem}
+.stack{display:flex;flex-direction:column;gap:1.3rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.2rem}
+.q{display:flex;flex-direction:column;gap:.7rem}
+.q legend,.q .lab{font-weight:700;font-size:1.15rem;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.hint{color:var(--muted);font-size:1rem}
+.opts{display:flex;flex-wrap:wrap;gap:.6rem}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:block;padding:.75rem 1rem;border:2px solid var(--line);border-radius:8px;background:var(--surface);font-weight:700;min-width:4.5rem;text-align:center}
+.opt input:checked + span{background:var(--mast);color:var(--mast-ink);border-color:var(--mast);box-shadow:inset 0 -5px 0 var(--accent)}
+.opt input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.step{display:flex;align-items:center;gap:.8rem}
+.step button{width:3.2rem;height:3.2rem;border-radius:8px;border:2px solid var(--mast);background:var(--surface);color:var(--ink);font-size:1.6rem;font-weight:700;font-family:var(--body);cursor:pointer}
+.step output{font-family:var(--display);font-size:2rem;font-weight:800;min-width:2.2rem;text-align:center;font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font-family:var(--display);font-weight:800;font-size:1.25rem;padding:1.05rem 1rem;border-radius:10px;border:0;cursor:pointer;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 #B89600}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #B89600}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.btn[aria-disabled="true"]{background:var(--line);color:var(--muted);box-shadow:none;cursor:not-allowed}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.tile{background:var(--mast);color:var(--mast-ink);border-radius:10px;padding:.9rem .7rem;text-align:center}
+.tile b{display:block;font-family:var(--display);font-size:clamp(1.7rem,7vw,2.4rem);font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+.tile span{font-size:.9rem}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.items li{display:grid;grid-template-columns:4.2rem 1fr;gap:.8rem;padding:.8rem 0;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0}
+.qty{font-family:var(--display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.qty small{display:block;font-family:var(--body);font-weight:400;font-size:.8rem;color:var(--muted)}
+.items strong{display:block}
+.items .note{color:var(--muted);font-size:1rem}
+.note-box{background:var(--warn-bg);color:var(--ink);border-left:6px solid var(--accent);padding:.9rem 1rem;border-radius:6px}
+.note-box strong{color:var(--warn)}
+.locked{display:flex;flex-direction:column;gap:.5rem;margin:0;padding:0;list-style:none}
+.locked li{position:relative;padding:.5rem 0 .5rem 1.4rem;border-top:1px dashed var(--line)}
+.locked li:first-child{border-top:0}
+.locked li::before{content:"";position:absolute;left:0;top:1rem;width:.7rem;height:.7rem;border-radius:2px;background:var(--accent)}
+.small{font-size:.95rem;color:var(--muted)}
+.how{margin:0;padding:0;list-style:none;counter-reset:how;display:flex;flex-direction:column;gap:.8rem}
+.how li{counter-increment:how;display:grid;grid-template-columns:2.4rem 1fr;gap:.7rem;align-items:start}
+.how li::before{content:counter(how);font-family:var(--display);font-weight:800;font-size:1.3rem;background:var(--accent);color:var(--accent-ink);width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center}
+.how li b{display:inline}
+.plan h3{margin-top:.4rem}
+.plan section{display:flex;flex-direction:column;gap:.8rem}
+.plan ul,.plan ol{margin:0;padding-left:1.3rem;display:flex;flex-direction:column;gap:.45rem}
+.plan .when{font-family:var(--display);font-weight:800;color:var(--ok);font-size:1.05rem}
+.check{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.check label{display:flex;gap:.8rem;align-items:flex-start;padding:.6rem 0;border-top:1px solid var(--line);cursor:pointer}
+.check li:first-child label{border-top:0}
+.check input{width:1.5rem;height:1.5rem;flex:none;margin-top:.15rem;accent-color:#0E1B2C}
+.sheet{display:grid;grid-template-columns:1fr;gap:.2rem}
+.sheet div{display:flex;gap:.6rem;align-items:flex-end;border-bottom:1px solid var(--ink);padding:.9rem 0 .25rem;font-size:1rem}
+.sheet div b{flex:none}
+.sheet div span{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:1.2rem 0 2.5rem;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;flex-direction:column;gap:.5rem}
+
+.mast .btn{margin-top:.3rem}
+.tick{font-size:.95rem;color:#C6D2DE;text-align:center}
+#view-home h3{margin-top:.4rem}
+.facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.facts li{background:var(--mast);color:var(--mast-ink);border-radius:8px;padding:.8rem 1rem;border-left:6px solid var(--accent)}
+.facts b{display:block;font-family:var(--display);font-size:1.3rem;color:var(--accent)}
+.plainlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.plainlist li{padding:.7rem 0;border-top:1px solid var(--line)}
+.plainlist li:first-child{border-top:0}
+.clock{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-left:4px solid var(--accent);margin-left:.3rem}
+.clock li{padding:.55rem 0 .55rem 1rem;display:flex;flex-direction:column}
+.clock b{font-family:var(--display);font-size:1.15rem}
+.score{border-radius:10px;padding:1.1rem;border:2px solid var(--bad);background:var(--bad-bg);display:flex;flex-direction:column;gap:.6rem}
+.score.mid{border-color:var(--warn);background:var(--warn-bg)}
+.score.good{border-color:var(--ok);background:var(--surface)}
+.score .big{font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:1;color:var(--bad);font-variant-numeric:tabular-nums}
+.score.mid .big{color:var(--warn)} .score.good .big{color:var(--ok)}
+.gaps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem}
+.gaps li{padding-left:1.6rem;position:relative}
+.gaps li::before{content:"✕";position:absolute;left:0;top:0;font-weight:700;color:var(--bad)}
+.have{display:inline-block;font-size:.8rem;font-weight:700;color:var(--ok);border:1.5px solid var(--ok);border-radius:4px;padding:0 .35rem;margin-left:.4rem;vertical-align:middle}
+.items li.got .qty,.items li.got strong{opacity:.55}
+.areas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.areas li{display:grid;grid-template-columns:1fr auto;gap:.2rem .8rem;padding:.75rem 0;border-top:1px solid var(--line);align-items:baseline}
+.areas li:first-child{border-top:0}
+.areas b{font-size:1.1rem}
+.areas .what{grid-column:1 / -1;color:var(--muted);font-size:1rem}
+.pill{font-size:.85rem;font-weight:700;border-radius:99px;padding:.1rem .6rem;border:1.5px solid var(--bad);color:var(--bad);white-space:nowrap}
+.pill.ok{border-color:var(--ok);color:var(--ok)}
+.cost{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;border-top:3px solid var(--ink);padding-top:.8rem}
+.cost b{font-family:var(--display);font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums}
+details.card summary{font-family:var(--display);font-weight:800;font-size:1.2rem;cursor:pointer;padding:.2rem 0}
+details.card[open] summary{margin-bottom:.8rem}
+details.card h3{margin-top:1rem}
+.plan .part{font-family:var(--display);font-weight:800;font-size:1.9rem;border-bottom:6px solid var(--accent);padding-bottom:.3rem;margin-top:.6rem}
+.tbl{width:100%;border-collapse:collapse;font-size:1rem}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:.55rem .5rem .55rem 0;border-top:1px solid var(--line)}
+.tbl th{font-family:var(--display);white-space:nowrap;width:4.2rem}
+.scrollx{overflow-x:auto}
+.opts.col{flex-direction:column}
+.opts.col .opt span{text-align:left;padding:1rem 1.1rem;font-size:1.15rem}
+.q legend{width:100%;margin-bottom:.7rem}
+.progress{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.progress i{display:block;height:100%;width:16%;background:var(--accent);border-right:3px solid var(--mast)}
+.sticky{position:fixed;left:0;right:0;bottom:0;background:var(--mast);padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));border-top:4px solid var(--accent);z-index:5}
+.sticky .btn{max-width:42rem;margin:0 auto;font-size:1.1rem;padding:.85rem .8rem}
+.sticky p{color:#C6D2DE;font-size:.85rem;text-align:center;margin-top:.35rem}
+body.has-sticky{padding-bottom:7rem}
+[hidden]{display:none !important}
+@media (max-width:26rem){ .tiles{grid-template-columns:1fr 1fr} .tile:last-child{grid-column:1 / -1} }
+@media (prefers-reduced-motion: reduce){ *{transition:none !important;scroll-behavior:auto !important} }
+@media print{ .mast,.noprint,footer{display:none} body{background:#fff;color:#000;font-size:11pt} .card{border:0;padding:0} }
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div class="brand"><i aria-hidden="true"></i>The Blackout Box</div>
+    <h1 id="mast-title">If the power went off tonight, how long would <em>your home</em> cope?</h1>
+    <p id="mast-sub">The government has asked every UK household to be ready for three days. Take the free one-minute home check and see exactly what yours is missing.</p>
+    <button class="btn" type="button" id="hero-start">Check my home now</button>
+    <p class="tick" id="hero-ticks">Free &nbsp;·&nbsp; Under a minute &nbsp;·&nbsp; No email needed</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- HOME -->
+    <div id="view-home" class="stack">
+      <section class="card stack">
+        <h2>If the power went off at 6pm tonight</h2>
+        <ol class="clock">
+          <li><b>6:00pm</b><span>Lights, heating, wifi and the oven all stop together. A gas boiler stops too, because it needs electricity to run.</span></li>
+          <li><b>6:05pm</b><span>You reach for the home phone. If it runs through the broadband box, as most now do, it is dead.</span></li>
+          <li><b>10:00pm</b><span>The fridge has had four hours. That is how long it keeps food at a safe temperature with the door shut.</span></li>
+          <li><b>Next morning</b><span>The house is cold. Phones are running low. Any shop that opens is taking cash only.</span></li>
+          <li><b>Day two</b><span>A half-full freezer has thawed. Whatever is in your cupboards is now what you eat.</span></li>
+          <li><b>Day three</b><span>This is the point the government wants every home to be able to reach without help.</span></li>
+        </ol>
+        <p><strong>Every line above is fixed by one box in a cupboard.</strong> It takes an afternoon, and you only do it once.</p>
+        <button class="btn" type="button" id="clock-start">Check my home now</button>
+      </section>
+
+      <section class="card stack">
+        <h2>What the government said</h2>
+        <p>In October 2026 the government launched its <strong>Be Ready</strong> campaign. It asks every household in the UK to keep enough supplies at home to manage for <strong>three days</strong> without help.</p>
+        <p>The reasons it gave were severe weather and cyber attacks that could knock out the services we all rely on, including power. Ministers said there is no single threat they expect. They called it everyday national resilience.</p>
+        <p><strong>In the government's own survey this year, only 13% of people said their household was largely or fully prepared.</strong></p>
+        <ul class="facts">
+          <li><b>3 litres</b><span>of drinking water per person, per day</span></li>
+          <li><b>3 days</b><span>of food that needs no fridge and no cooking</span></li>
+          <li><b>A torch, a radio, a power bank</b><span>plus first aid, cash and warm layers</span></li>
+        </ul>
+        <p><a href="https://beready.campaign.gov.uk/" rel="noopener" target="_blank">Read the government's Be Ready advice</a></p>
+      </section>
+
+      <section class="card stack">
+        <h2>It is not just the lights</h2>
+        <p>Most of us picture a power cut as an evening with candles. But almost everything else runs on electricity too, so one failure sets off others. The government's risk register calls it a domino effect.</p>
+        <h3>In your own home, straight away</h3>
+        <ul class="plainlist">
+          <li><b>Heating stops,</b> even if it is gas. Boilers, heat pumps and gas ovens all need power.</li>
+          <li><b>The fridge keeps food safe for about four hours.</b> After that you are throwing things away.</li>
+          <li><b>The home phone and broadband go.</b> Most landlines now run through the broadband box.</li>
+        </ul>
+        <h3>Across your area, if it is widespread or goes on</h3>
+        <ul class="plainlist">
+          <li><b>Water.</b> Water is pumped and treated using electricity. The official advice says mains water may be disrupted during a power cut and afterwards. No water also means no flushing.</li>
+          <li><b>Sewage.</b> Pumping stations need power as well.</li>
+          <li><b>Mobile signal and internet.</b> Masts run on backup power for a limited time, then drop out.</li>
+          <li><b>Money.</b> Card machines and cash points stop. Shops that open take cash only.</li>
+          <li><b>Fuel.</b> Petrol pumps are electric, so you cannot fill up.</li>
+          <li><b>Gas.</b> The risk register lists gas among the services a national power failure could disrupt.</li>
+          <li><b>Shops.</b> Tills, chillers and freezers all need power, so fresh food goes first.</li>
+        </ul>
+        <p>The first list happens in any power cut. The second is what the government's <a href="https://access-national-risk-register.service.cabinetoffice.gov.uk/risk-scenario/failure-of-the-national-electricity" rel="noopener" target="_blank">National Risk Register</a> says could follow a national one. It rates that as unlikely, and says full recovery could take up to seven days.</p>
+        <p><strong>This is why the list is not just torches.</strong> Water, food, cash and a radio are on it because of what stops after the lights do.</p>
+      </section>
+
+      <section class="card stack">
+        <h2>How it works</h2>
+        <ol class="how">
+          <li><div><b>Answer a few quick questions</b> about who lives in your home. It takes under a minute.</div></li>
+          <li><div><b>Get your free three-day list</b> with exact quantities: water, food, light, power, and the boxes and labels to store it in.</div></li>
+          <li><div><b>Tap once</b> and the whole package goes into your Amazon basket, ready for you to check and pay.</div></li>
+        </ol>
+        <button class="btn" type="button" id="home-start">Get my free list</button>
+      </section>
+    </div>
+
+    <!-- QUIZ: one question per screen -->
+    <form id="view-quiz" class="stack" novalidate hidden>
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+      <p class="small" id="stepcount">Step 1 of 6</p>
+
+      <div class="card q qstep">
+        <h2>Who lives in your home?</h2>
+        <span class="lab" id="lab-adults">Adults</span>
+        <div class="step" role="group" aria-labelledby="lab-adults">
+          <button type="button" id="adults-minus" aria-label="One fewer adult">−</button>
+          <output id="adults-out">2</output>
+          <button type="button" id="adults-plus" aria-label="One more adult">+</button>
+        </div>
+        <span class="lab" id="lab-children">Children aged 1 to 17</span>
+        <div class="step" role="group" aria-labelledby="lab-children">
+          <button type="button" id="children-minus" aria-label="One fewer child">−</button>
+          <output id="children-out">0</output>
+          <button type="button" id="children-plus" aria-label="One more child">+</button>
+        </div>
+        <button class="btn next" type="button">Next</button>
+      </div>
+
+      <fieldset class="card q qstep" hidden>
+        <legend><h2>Is there a baby under 1?</h2></legend>
+        <div class="opts col">
+          <label class="opt"><input type="radio" name="baby" id="baby-no" value="no"><span>No</span></label>
+          <label class="opt"><input type="radio" name="baby" id="baby-yes" value="yes"><span>Yes</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="card q qstep" hidden>
+        <legend><h2>Any pets?</h2></legend>
+        <div class="opts col">
+          <label class="opt"><input type="checkbox" id="pet-dog"><span>Dog</span></label>
+          <label class="opt"><input type="checkbox" id="pet-cat"><span>Cat</span></label>
+        </div>
+        <button class="btn next" type="button">Next</button>
+        <p class="hint">Leave both blank if you have none.</p>
+      </fieldset>
+
+      <fieldset class="card q qstep" hidden>
+        <legend><h2>What kind of home?</h2></legend>
+        <div class="opts col">
+          <label class="opt"><input type="radio" name="home" id="home-house" value="house"><span>House or bungalow</span></label>
+          <label class="opt"><input type="radio" name="home" id="home-flat" value="flat"><span>Flat</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="card q qstep" hidden>
+        <legend><h2>What do you cook on?</h2></legend>
+        <div class="opts col">
+          <label class="opt"><input type="radio" name="hob" id="hob-gas" value="gas"><span>Gas hob</span></label>
+          <label class="opt"><input type="radio" name="hob" id="hob-electric" value="electric"><span>Electric or induction</span></label>
+        </div>
+        <p class="hint">A gas hob usually still works in a power cut. An electric one does not.</p>
+      </fieldset>
+
+      <fieldset class="card q qstep" hidden>
+        <legend><h2>Does anyone at home rely on any of these?</h2></legend>
+        <div class="opts col">
+          <label class="opt"><input type="radio" name="medical" id="med-none" value="none"><span>None of these</span></label>
+          <label class="opt"><input type="radio" name="medical" id="med-fridge" value="fridge"><span>Medicine kept in the fridge</span></label>
+          <label class="opt"><input type="radio" name="medical" id="med-overnight" value="overnight"><span>A plug-in device at night, such as CPAP</span></label>
+          <label class="opt"><input type="radio" name="medical" id="med-constant" value="constant"><span>A device that must run all day</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="card q qstep" hidden>
+        <legend><h2>Last one. Which of these are in your home right now?</h2></legend>
+        <p class="hint">Be honest. Only tick it if you could find it in the dark and it works.</p>
+        <div class="opts col">
+          <label class="opt"><input type="checkbox" id="have-torch"><span>A torch with working batteries</span></label>
+          <label class="opt"><input type="checkbox" id="have-radio"><span>A battery or wind-up radio</span></label>
+          <label class="opt"><input type="checkbox" id="have-bank"><span>A charged power bank</span></label>
+          <label class="opt"><input type="checkbox" id="have-water"><span>Three days of bottled water</span></label>
+          <label class="opt"><input type="checkbox" id="have-food"><span>Three days of tinned or dry food</span></label>
+          <label class="opt"><input type="checkbox" id="have-firstaid"><span>A first aid kit</span></label>
+        </div>
+        <button class="btn next" type="button">Show my result</button>
+      </fieldset>
+
+      <button class="btn ghost" type="button" id="quiz-back">Back</button>
+      <p class="small">Nothing you enter leaves this page.</p>
+    </form>
+
+    <!-- FREE RESULT -->
+    <div id="view-list" class="stack" hidden></div>
+
+    <!-- PAID PACK -->
+    <div id="view-plan" class="stack plan" hidden></div>
+
+  </div>
+</main>
+
+<div id="sticky" class="sticky noprint" hidden></div>
+
+<footer>
+  <div class="wrap">
+    <p>The Blackout Box is an independent guide. It is not a government service and is not endorsed by one. Quantities follow the government's <a href="https://beready.campaign.gov.uk/" rel="noopener" target="_blank">Be Ready</a> advice: three litres of drinking water per person per day and three days of food that needs no fridge or cooking. The 13% figure is from a Cabinet Office survey reported in October 2026.</p>
+    <p>Food safety timings come from the Food Standards Agency. Battery figures are estimates and vary by device.</p>
+    <p>Ad: as an Amazon Associate we earn from qualifying purchases made through the basket button.</p>
+  </div>
+</footer>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

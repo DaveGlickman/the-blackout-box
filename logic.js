@@ -1,0 +1,145 @@
+/* Pure calculation for the three-day household list. No DOM here so it can be tested on its own. */
+(function (root) {
+  "use strict";
+
+  // Planning figures. Sources are named on the page.
+  var WATER_L_PER_PERSON_DAY = 3;   // UK government checklist: drinking water
+  var WATER_COMFORT_L = 10;         // government "more comfortable" figure incl. cooking and washing
+  var PHONE_WH_PER_DAY = 15;        // one full smartphone charge, estimate
+  var BANK_20K_USABLE_WH = 50;      // 20,000mAh bank, about 74Wh nominal, about 50Wh delivered, estimate
+  var CPAP_WH_PER_NIGHT = 320;      // about 40W for 8 hours without humidifier, estimate
+  var INVERTER_EFFICIENCY = 0.85;
+
+  function ceil(n) { return Math.ceil(n); }
+
+  function compute(a, days) {
+    var DAYS = days || 3;
+    var long = DAYS > 3;
+    var adults = Math.max(1, a.adults | 0);
+    var children = Math.max(0, a.children | 0);
+    var people = adults + children;
+    var gasHob = a.hob === "gas";
+    var house = a.home === "house";
+
+    var water = {
+      people: WATER_L_PER_PERSON_DAY * DAYS * people,
+      baby: a.baby ? DAYS : 0,
+      dog: a.dog ? DAYS : 0,
+      cat: a.cat ? ceil(DAYS / 3) : 0
+    };
+    water.total = water.people + water.baby + water.dog + water.cat;
+    water.bottles2L = ceil(water.total / 2);
+    water.comfort = WATER_COMFORT_L * DAYS * people;
+
+    var food = [
+      { key: "protein", name: "Tinned fish, meat or beans", qty: DAYS * people, unit: "tins",
+        note: "One per person per day. Ring-pull lids save hunting for the opener." },
+      { key: "meals", name: "Tinned meals that are fine eaten cold",
+        qty: DAYS * people, unit: "tins",
+        note: gasHob ? "Chilli, curry, pasta, rice pudding. You may be able to warm them on a gas hob, but do not count on it."
+                     : "Your hob is electric, so everything must be fine unheated: beans, chickpeas, rice pudding, cold pasta meals." },
+      { key: "fruitveg", name: "Tinned fruit and vegetables", qty: DAYS * people, unit: "tins",
+        note: "Fruit in juice doubles as a drink." },
+      { key: "bars", name: "Cereal bars or flapjacks", qty: 2 * DAYS * people, unit: "bars",
+        note: "Breakfast and a snack each day." },
+      { key: "crackers", name: "Crackers or oatcakes", qty: ceil(people * DAYS / 3), unit: "packs", note: "Stands in for bread." },
+      { key: "milk", name: "Long-life milk, 1 litre", qty: ceil(people * DAYS / 6), unit: "cartons",
+        note: "Use within a day once opened if the fridge is off." },
+      { key: "spread", name: "Peanut butter or jam", qty: ceil(people * DAYS / 9), unit: "jars", note: "Keeps without a fridge." }
+    ];
+    if (gasHob) {
+      food.push({ key: "tea", name: "Tea bags or instant coffee", qty: 1, unit: "box", note: "A hot drink matters more than you expect on day two." });
+    }
+
+    var torches = Math.max(2, ceil(people / 2));
+    var kit = [
+      { key: "torch", name: "LED torch", qty: torches, unit: "", note: "One by the bed, one by the front door. Safer than candles, and saves your phone battery." },
+      { key: "headtorch", name: "Head torch", qty: adults > 1 ? 2 : 1, unit: "", note: "Leaves both hands free for the fuse box, the stairs and cooking." },
+      { key: "lantern", name: "LED lantern", qty: (house ? 2 : 1) + (long ? 1 : 0), unit: "", note: "Lights a whole room so you are not holding a torch all evening." },
+      { key: "batteries", name: "Spare AA and AAA batteries", qty: torches * (long ? 4 : 2), unit: "sets", note: "Check which size each torch, lantern and radio takes before you buy." },
+      { key: "radio", name: "Wind-up or battery FM radio", qty: 1, unit: "", note: "How official updates reach you if phones and broadband are down." },
+      { key: "bank", name: "Power bank, 20,000mAh", qty: Math.min(adults, 4) * (long ? 2 : 1), unit: "", note: "One per phone. Charge them now and top up every three months." },
+      { key: "firstaid", name: "First aid kit", qty: 1, unit: "", note: "Plasters, dressings, antiseptic wipes, pain relief you already use." },
+      { key: "opener", name: "Manual tin opener", qty: 1, unit: "", note: "The item most people forget." },
+      { key: "blanket", name: "Warm blanket", qty: people, unit: "", note: "One each, kept with the kit and not on a bed." },
+      { key: "hygiene", name: "Hand sanitiser, wet wipes and bin bags", qty: long ? 2 : 1, unit: "set", note: "For when you are saving water." }
+    ];
+    kit.push({ key: "loo", name: "Toilet roll, large pack", qty: long ? 2 : 1, unit: "", note: "Easy to forget, and shops may be shut." });
+    kit.push({ key: "fireblanket", name: "Fire blanket", qty: 1, unit: "", note: "Torches, matches and cold hands raise the risk of a kitchen fire, and help may be slower to arrive." });
+    if (long) {
+      kit.push({ key: "container", name: "Water container, 10 litres, food-grade", qty: 2, unit: "", note: "Fill from the tap in the first hour, while it still runs." });
+      kit.push({ key: "tablets", name: "Water purification tablets", qty: 1, unit: "pack", note: "A last resort for tap water you are unsure of. Follow the packet exactly." });
+      kit.push({ key: "litter", name: "Cat litter, one bag", qty: 1, unit: "", note: "For the toilet plan if the water stops." });
+    }
+    kit.push({ key: "box", name: "Stackable storage box with lid, about 60 litres", qty: Math.max(1, ceil(people / 2)) * (long ? 2 : 1), unit: "",
+      note: "Everything except the water lives in here, so nobody has to hunt for it in the dark." });
+    kit.push({ key: "docs", name: "Waterproof document folder with dividers", qty: 1, unit: "",
+      note: "For paper copies of ID, insurance, prescriptions and bank details. Lives in Box 1." });
+    kit.push({ key: "labels", name: "Sticky labels and a permanent marker", qty: 1, unit: "set",
+      note: "Label each box with what is inside and the date to check it." });
+    if (gasHob) {
+      kit.push({ key: "matches", name: "Matches or a gas lighter", qty: 1, unit: "box", note: "A gas hob ring can often be lit by hand in a power cut. The oven will not work." });
+      kit.push({ key: "hwb", name: "Hot water bottle", qty: people, unit: "", note: "Only useful if your hob still lights." });
+    }
+
+    var extras = [];
+    if (a.baby) {
+      extras.push({ key: "formula", name: "Ready-to-feed formula", qty: null, unit: "", note: "Three days of your baby's usual amount. Ready-to-feed needs no boiled water." });
+      extras.push({ key: "nappies", name: "Nappies", qty: 8 * DAYS, unit: "", note: "About eight a day. Adjust to your baby." });
+      extras.push({ key: "babywipes", name: "Baby wipes and nappy bags", qty: ceil(DAYS * 2 / 3), unit: "packs", note: "" });
+    }
+    if (a.dog) extras.push({ key: "dogfood", name: "Dog food", qty: DAYS, unit: "days' worth", note: "Dry or tinned. The dog's water is already counted." });
+    if (a.cat) extras.push({ key: "catfood", name: "Cat food and litter", qty: DAYS, unit: "days' worth", note: "The cat's water is already counted." });
+
+    var power = { phoneWh: adults * PHONE_WH_PER_DAY * DAYS };
+    power.banksNeeded = ceil(power.phoneWh / BANK_20K_USABLE_WH);
+    power.banksListed = Math.min(adults, 4) * (long ? 2 : 1);
+    power.phonesCovered = power.banksListed >= power.banksNeeded;
+    if (a.medical === "overnight") {
+      power.deviceWh = CPAP_WH_PER_NIGHT * DAYS;
+      power.stationWh = ceil(power.deviceWh / INVERTER_EFFICIENCY / 100) * 100;
+      power.verdict = "station";
+    } else if (a.medical === "constant") {
+      power.verdict = "clinical";
+    } else {
+      power.verdict = "none";
+    }
+
+    return {
+      days: DAYS, people: people, adults: adults, children: children, gasHob: gasHob, house: house,
+      water: water, food: food, kit: kit, extras: extras, power: power,
+      meals: people * 3 * DAYS, itemCount: food.length + kit.length + extras.length + 1
+    };
+  }
+
+  /* Builds an Amazon "add to basket" link. items: [{asin, qty}]. Returns null until a tag and at least one ASIN exist. */
+  function buildBasketUrl(tag, items) {
+    var usable = (items || []).filter(function (i) { return i && i.asin && i.qty > 0; });
+    if (!tag || !usable.length) return null;
+    var parts = ["AssociateTag=" + encodeURIComponent(tag), "tag=" + encodeURIComponent(tag)];
+    usable.forEach(function (i, n) {
+      parts.push("ASIN." + (n + 1) + "=" + encodeURIComponent(i.asin));
+      parts.push("Quantity." + (n + 1) + "=" + Math.min(i.qty | 0, 99));
+    });
+    return "https://www.amazon.co.uk/gp/aws/cart/add.html?" + parts.join("&");
+  }
+
+  /* What to add to a three-day kit to reach seven days. */
+  function topUp(a) {
+    var t = compute(a, 3), s = compute(a, 7), items = [];
+    function all(r) { return r.food.concat(r.kit, r.extras); }
+    var base = {};
+    all(t).forEach(function (i) { base[i.key] = i.qty; });
+    all(s).forEach(function (i) {
+      if (i.qty === null) { items.push({ key: i.key, name: i.name, qty: null, unit: "", note: "Four more days of your baby's usual amount." }); return; }
+      var extra = i.qty - (base[i.key] || 0);
+      if (extra > 0) items.push({ key: i.key, name: i.name, qty: extra, unit: i.unit, note: "" });
+    });
+    var litres = s.water.total - t.water.total;
+    return { litres: litres, bottles5L: ceil(litres / 5), items: items, seven: s };
+  }
+
+  var api = { compute: compute, topUp: topUp, buildBasketUrl: buildBasketUrl };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.ThreeDays = api;
+})(typeof window !== "undefined" ? window : globalThis);
