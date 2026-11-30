@@ -160,7 +160,9 @@ details.card h3{margin-top:1rem}
 .scrollx{overflow-x:auto}
 .opts.col{flex-direction:column}
 .opts.col .opt span{text-align:left;padding:1rem 1.1rem;font-size:1.15rem}
-.q legend{width:100%;margin-bottom:.7rem}
+.q legend{width:100%;margin-bottom:.7rem;float:left}
+.q legend+*{clear:both}
+fieldset.q{min-width:0}
 .progress{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
 .progress i{display:block;height:100%;width:16%;background:var(--accent);border-right:3px solid var(--mast)}
 .sticky{position:fixed;left:0;right:0;bottom:0;background:var(--mast);padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));border-top:4px solid var(--accent);z-index:5}
