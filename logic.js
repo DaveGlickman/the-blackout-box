@@ -105,11 +105,11 @@
     if (a.baby) {
       if (feeding !== "breast") extras.push({ key: "formula", name: "Ready-to-feed formula, your baby's usual brand", qty: null, unit: "", note: "Your baby's usual amount for every day" + (feeding === "both" ? ", as if breastfeeding were not possible" : "") + ". Ready-to-feed cartons need no water and no boiling. Choose the brand yourself: it is not in the basket." });
       if (babyAge === "6to12") extras.push({ key: "babyfood", name: "Baby food jars or pouches, 6 months plus", qty: 3 * DAYS, unit: "", note: "Three small meals a day that need no cooking. Check the age on the label." });
-      extras.push({ key: "nappies", name: "Nappies", qty: 8 * DAYS, unit: "", note: "About eight a day. Adjust to your baby." });
+      extras.push({ key: "nappies", name: "Nappies", qty: 8 * DAYS, unit: "", note: "About eight a day, in your baby's size. Not in the Amazon order." });
       extras.push({ key: "babywipes", name: "Baby wipes and nappy bags", qty: ceil(DAYS * 2 / 3), unit: "packs", note: "" });
     }
-    if (a.dog) extras.push({ key: "dogfood", name: "Dog food", qty: DAYS, unit: "days' worth", note: "Dry or tinned. The dog's water is already counted." });
-    if (a.cat) extras.push({ key: "catfood", name: "Cat food and litter", qty: DAYS, unit: "days' worth", note: "The cat's water is already counted." });
+    if (a.dog) extras.push({ key: "dogfood", name: "Dog food", qty: DAYS, unit: "days' worth", note: "Dry or tinned, the brand your dog already eats. Not in the Amazon order. The dog's water is already counted." });
+    if (a.cat) extras.push({ key: "catfood", name: "Cat food and litter", qty: DAYS, unit: "days' worth", note: "The brand your cat already eats. Not in the Amazon order. The cat's water is already counted." });
 
     var power = { phoneWh: adults * PHONE_WH_PER_DAY * DAYS };
     power.banksNeeded = ceil(power.phoneWh / BANK_20K_USABLE_WH);

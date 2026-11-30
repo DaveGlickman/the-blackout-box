@@ -190,8 +190,9 @@
   function basketUrl(items) { var u = basketUrls(items); return u.length ? u[0].url : null; }
   function leftOut(items) {
     var names = items.filter(function (i) { return i.qty !== 0 && !(CONFIG.asins[i.key] && CONFIG.asins[i.key].length); }).map(function (i) { return (i.name || "").toLowerCase(); }).filter(Boolean);
-    return names.length ? '<p class="small"><strong>Not in the basket:</strong> ' + names.join(", ") + ". Buy these separately.</p>" : "";
+    return names.length ? '<p class="small"><strong>Not in the Amazon order:</strong> ' + names.join(", ") + ". These depend on the brand and size your household already uses, so you buy them yourself. They are on your checklist so they are not forgotten.</p>" : "";
   }
+  function own(i) { return CONFIG.asins[i.key] && CONFIG.asins[i.key].length ? "" : " <strong>(not in the Amazon order: buy your usual brand)</strong>"; }
   function basketBtn(label, items) {
     var u = basketUrls(items);
     if (!u.length) return "";
@@ -612,7 +613,7 @@
     h += sec("Do you need a power station?", pv);
 
     var checks = [w.bottles2L + " two-litre bottles of water"]
-      .concat(allItems().map(function (i) { return (i.qty === null ? "Three days of " : i.qty + " × ") + i.name.toLowerCase(); }))
+      .concat(allItems().map(function (i) { return (i.qty === null ? "Three days of " : /days/.test(i.unit || "") ? i.qty + " days of " : i.qty + " × ") + i.name.toLowerCase() + own(i); }))
       .concat(["Cash in small notes and coins", "Paper copies of ID, insurance and prescriptions", "Contacts sheet filled in", PC() + " saved in every phone",
                "Power banks charged", "Landline provider asked about battery backup", "Priority Services Register checked", "Walk-round done", "Fridge thermometer in the fridge, ice packs in the freezer",
                "Boxes labelled with a Check by date", "Everyone has been shown where the boxes are", "Practice evening done"]);
@@ -735,7 +736,7 @@
       '<div class="noprint stack">' + basketBtn("I have my 3-day kit: add the top-up", topItems) +
         basketBtn("Starting from scratch: add the full 7-day kit", fullSeven) + "</div>" +
       '<p class="small">Ad: we earn a commission from Amazon on qualifying purchases.</p>', true);
-    var c7 = [s7.water.total + " litres of bottled water in total"].concat(s7.food.concat(s7.kit, s7.extras).map(function (i) { return (i.qty === null ? "Seven days of " : i.qty + " × ") + i.name.toLowerCase(); }))
+    var c7 = [s7.water.total + " litres of bottled water in total"].concat(s7.food.concat(s7.kit, s7.extras).map(function (i) { return (i.qty === null ? "Seven days of " : /days/.test(i.unit || "") ? i.qty + " days of " : i.qty + " × ") + i.name.toLowerCase() + own(i); }))
       .concat(["Cash for a week in small notes and coins", "Seven days of regular medicines discussed with pharmacist or GP", "Toilet plan agreed and bags ready", "Meeting point agreed with family", "Car kept above half a tank"]);
     h += sec("Your seven-day checklist", "<p>These are the full seven-day quantities, including what is already in your three-day kit.</p>" + '<ul class="check">' + c7.map(function (c, n) {
       return '<li><label for="c7' + n + '"><input type="checkbox" id="c7' + n + '"><span>' + c + "</span></label></li>";
