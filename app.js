@@ -215,31 +215,44 @@
   }
   // After the Amazon tap: the screen people come back to.
   function stepThree(miss) {
-    if (!kitTapped() || !canSell()) return "";
+    if (!kitTapped()) return "";
     var u = basketUrls(miss), more = "";
     for (var n = 1; n < u.length; n++) more += '<a class="btn ghost kit-link" href="' + u[n].url + '" rel="sponsored noopener" target="_blank">Add the ' + (n === u.length - 1 ? "last " : "next ") + u[n].count + (u[n].count === 1 ? " item" : " items") + " to Amazon</a>";
     if (more) more += '<p class="small">Amazon takes 25 products per tap, so the rest go in here.</p>';
+    if (unlocked()) return '<div class="card stack noprint step3" id="step-three"><p class="tagline">Step 2 done</p><h2>Your kit is on its way to your Amazon basket.</h2>' + more +
+      "<p><strong>Now the half that matters.</strong> Your Household Pack is ready. Open it, print it, and put the pages in the box.</p>" +
+      '<button class="btn" type="button" id="open-plan-2">Step 3: open my Household Pack</button></div>';
+    if (!canSell()) return "";
     return '<div class="card stack noprint step3" id="step-three"><p class="tagline">Step 2 done</p><h2>Your kit is on its way to your Amazon basket.</h2>' + more +
       "<p><strong>Now the half that matters.</strong> A box of kit without a plan is just a box. Your Household Pack tells " + who() + " exactly what to do with it:</p>" +
       '<ul class="locked"><li>The first ten minutes, the first hour and every day after</li><li>What to eat first, how to stay warm, and what to do about the toilet</li><li>Your 7-day plan, a tick-off checklist and a contacts sheet to print and keep in the box</li></ul>' +
       payBtn("Step 3: get my Household Pack, " + CONFIG.price) +
       '<p class="small">One payment of ' + CONFIG.price + ", including VAT. After paying you get a personal key that opens your pack here.</p></div>";
   }
-  function kitDone(wantsPack) {
-    store("bb_kit", "1");
-    setTimeout(function () {
-      if (curView !== "list") return;
-      renderList(); sticky("list");
-      var t = $("step-three") || $("view-list"); if (t) t.scrollIntoView({ block: "start" });
-    }, 700);
+  var flipPending = false;
+  function flip() {
+    if (curView !== "list" || !result || !kitTapped()) return;
+    if (!$("step-three")) { renderList(); sticky("list"); }
+    var t = $("step-three");
+    if (t && flipPending) { flipPending = false; window.scrollTo(0, 0); t.scrollIntoView({ block: "start" }); }
   }
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible" && curView === "list" && kitTapped()) { var t = $("step-three"); if (t) t.scrollIntoView({ block: "start" }); }
-  });
+  function kitDone() {
+    store("bb_kit", "1"); flipPending = true;
+    setTimeout(flip, 60);
+  }
+  // Any Amazon basket link on the results page counts as "kit sent".
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[rel~="sponsored"]') : null;
+    if (a && curView === "list") kitDone();
+  }, true);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") flip(); });
+  window.addEventListener("pageshow", flip);
+  window.addEventListener("focus", flip);
   function sticky(name) {
     var el = $("sticky"), html = "";
     if (name === "home") html = '<button class="btn" type="button" id="sticky-start">Check my home now</button>';
-    if (name === "list" && kitTapped() && canSell()) html = payBtn("Get my Household Pack, " + CONFIG.price) + "<p>Step 3 of 3. Including VAT.</p>";
+    if (name === "list" && kitTapped() && unlocked()) html = '<button class="btn" type="button" id="sticky-open">Open my Household Pack</button><p>Step 3 of 3.</p>';
+    else if (name === "list" && kitTapped() && canSell()) html = payBtn("Get my Household Pack, " + CONFIG.price) + "<p>Step 3 of 3. Including VAT.</p>";
     else if (name === "list" && canSell() && basketUrl(missing())) html = '<button class="btn" type="button" id="sticky-basket">Add my ' + missing().length + " missing items to Amazon</button><p>Ad: we earn a commission from Amazon.</p>";
     else if (name === "list" && basketUrl(missing())) html = (basketUrls(missing()).length > 1
         ? '<button class="btn" type="button" id="sticky-basket">Add my ' + missing().length + " missing items to Amazon</button>"
@@ -247,6 +260,7 @@
     el.innerHTML = html; el.hidden = !html;
     document.body.classList.toggle("has-sticky", !!html);
     var b = $("sticky-start"); if (b) b.addEventListener("click", startQuiz);
+    var so = $("sticky-open"); if (so) so.addEventListener("click", function () { go("plan"); });
     var sb = $("sticky-basket"); if (sb) sb.addEventListener("click", function () { var t = $("basket-btns"); if (t) t.scrollIntoView({ block: "center" }); });
   }
 
@@ -383,15 +397,13 @@
     $("view-list").innerHTML = h;
 
     var op = $("open-plan"); if (op) op.addEventListener("click", function () { go("plan"); });
+    var op2 = $("open-plan-2"); if (op2) op2.addEventListener("click", function () { go("plan"); });
     var ss = $("see-seven"); if (ss) ss.addEventListener("click", function () {
       if (unlocked()) { go("plan"); packTab("seven"); }
       else $("pack-offer").scrollIntoView({ block: "start" });
     });
     var sp = $("seven-pay"); if (sp) sp.addEventListener("click", function () { store("bb_route", "seven"); });
     $("back-quiz").addEventListener("click", startQuiz);
-    [].forEach.call($("view-list").querySelectorAll("a.kit-link"), function (el) {
-      el.addEventListener("click", function () { kitDone(el.getAttribute("data-pack") === "1"); });
-    });
     var pv = $("preview-seven"); if (pv) pv.addEventListener("click", function (e) { e.preventDefault(); $("seven-preview").parentNode.scrollIntoView({ block: "start" }); });
   }
 
