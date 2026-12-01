@@ -99,7 +99,7 @@
   }
   function finish() {
     var a = answers();
-    store("bb_answers", JSON.stringify(a));
+    store("bb_answers", JSON.stringify(a)); store("bb_kit", "");
     build(a);
     go(unlocked() && wantPack ? "plan" : "list");
     wantPack = false;
@@ -199,14 +199,49 @@
     var u = basketUrls(items);
     if (!u.length) return "";
     var h = '<a class="btn" href="' + u[0].url + '" rel="sponsored noopener" target="_blank">' + label + "</a>";
-    for (var n = 1; n < u.length; n++) h += '<a class="btn ghost" href="' + u[n].url + '" rel="sponsored noopener" target="_blank">Then add the last ' + u[n].count + " items</a>" +
-      '<p class="small">Amazon takes 25 products per tap, so the last few go in with a second tap.</p>';
+    for (var n = 1; n < u.length; n++) h += '<a class="btn ghost" href="' + u[n].url + '" rel="sponsored noopener" target="_blank">Then add the ' + (n === u.length - 1 ? "last " : "next ") + u[n].count + (u[n].count === 1 ? " item" : " items") + "</a>";
+    if (u.length > 1) h += '<p class="small">Amazon takes 25 products per tap, so a big order goes in with ' + u.length + " taps.</p>";
     return h;
   }
+  function kitTapped() { return store("bb_kit") === "1"; }
+  function payBtn(label) {
+    return '<a class="btn gumroad-button" data-gumroad-overlay-checkout="true" href="' + CONFIG.payUrl + '?wanted=true" rel="noopener">' + label + "</a>";
+  }
+  function canSell() { return CONFIG.packLive && CONFIG.payUrl && !unlocked(); }
+  function stepsBar() {
+    var s2 = kitTapped(), s3 = unlocked();
+    function st(n, label, done, now) { return '<li class="' + (done ? "done" : now ? "now" : "") + '"><span class="n">' + (done ? "✓" : n) + "</span>" + label + "</li>"; }
+    return '<ol class="steps noprint" aria-label="Your three steps">' + st(1, "Your list", true, false) + st(2, "Order your kit", s2, !s2) + st(3, "Get your plan", s3, s2 && !s3) + "</ol>";
+  }
+  // After the Amazon tap: the screen people come back to.
+  function stepThree(miss) {
+    if (!kitTapped() || !canSell()) return "";
+    var u = basketUrls(miss), more = "";
+    for (var n = 1; n < u.length; n++) more += '<a class="btn ghost kit-link" href="' + u[n].url + '" rel="sponsored noopener" target="_blank">Add the ' + (n === u.length - 1 ? "last " : "next ") + u[n].count + (u[n].count === 1 ? " item" : " items") + " to Amazon</a>";
+    if (more) more += '<p class="small">Amazon takes 25 products per tap, so the rest go in here.</p>';
+    return '<div class="card stack noprint step3" id="step-three"><p class="tagline">Step 2 done</p><h2>Your kit is on its way to your Amazon basket.</h2>' + more +
+      "<p><strong>Now the half that matters.</strong> A box of kit without a plan is just a box. Your Household Pack tells " + who() + " exactly what to do with it:</p>" +
+      '<ul class="locked"><li>The first ten minutes, the first hour and every day after</li><li>What to eat first, how to stay warm, and what to do about the toilet</li><li>Your 7-day plan, a tick-off checklist and a contacts sheet to print and keep in the box</li></ul>' +
+      payBtn("Step 3: get my Household Pack, " + CONFIG.price) +
+      '<p class="small">One payment of ' + CONFIG.price + ", including VAT. After paying you get a personal key that opens your pack here.</p></div>";
+  }
+  function kitDone(wantsPack) {
+    store("bb_kit", "1");
+    setTimeout(function () {
+      if (curView !== "list") return;
+      renderList(); sticky("list");
+      var t = $("step-three") || $("view-list"); if (t) t.scrollIntoView({ block: "start" });
+    }, 700);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && curView === "list" && kitTapped()) { var t = $("step-three"); if (t) t.scrollIntoView({ block: "start" }); }
+  });
   function sticky(name) {
     var el = $("sticky"), html = "";
     if (name === "home") html = '<button class="btn" type="button" id="sticky-start">Check my home now</button>';
-    if (name === "list" && basketUrl(missing())) html = (basketUrls(missing()).length > 1
+    if (name === "list" && kitTapped() && canSell()) html = payBtn("Get my Household Pack, " + CONFIG.price) + "<p>Step 3 of 3. Including VAT.</p>";
+    else if (name === "list" && canSell() && basketUrl(missing())) html = '<button class="btn" type="button" id="sticky-basket">Add my ' + missing().length + " missing items to Amazon</button><p>Ad: we earn a commission from Amazon.</p>";
+    else if (name === "list" && basketUrl(missing())) html = (basketUrls(missing()).length > 1
         ? '<button class="btn" type="button" id="sticky-basket">Add my ' + missing().length + " missing items to Amazon</button>"
         : basketBtn("Add my " + missing().length + " missing items to my Amazon basket", missing())) + "<p>Ad: we earn a commission from Amazon.</p>";
     el.innerHTML = html; el.hidden = !html;
@@ -273,7 +308,16 @@
     }
     function keysIn(area) { return r.kit.concat(r.food).filter(function (i) { return AREA[i.key] === area; }).map(function (i) { return i.key; }); }
 
-    var h = scoreCard();
+    var h = stepsBar() + stepThree(miss) + scoreCard();
+    var u0 = basketUrls(miss), two = u0.length > 1;
+    var choices = !u0.length ? "" : canSell()
+      ? '<div class="noprint stack" id="basket-btns">' +
+        '<a class="btn kit-link" data-pack="1" href="' + u0[0].url + '" rel="sponsored noopener" target="_blank">Add my kit to Amazon and get my Household Pack <span class="pr">(' + CONFIG.price + ")</span></a>" +
+        '<p class="small center">The pack is your step-by-step guide to using it all. One payment, including VAT.</p>' +
+        '<a class="btn ghost kit-link" href="' + u0[0].url + '" rel="sponsored noopener" target="_blank">Just add my kit to Amazon</a>' +
+        '<p class="center"><a href="#seven-preview" id="preview-seven">Preview my 7-day plan</a></p>' +
+        (two ? '<p class="small">Amazon takes 25 products per tap. You add the first ' + u0[0].count + " now and the last " + u0[1].count + " on the next screen.</p>" : "") + "</div>"
+      : '<div class="noprint stack" id="basket-btns">' + basketBtn("Add it all to my Amazon basket", miss) + "</div>";
     h += '<div class="card stack"><h2>Your three-day package</h2>' +
       "<p>Built for " + who() + ". It covers " + (r.extras.length ? "seven" : "six") + " areas:</p><ul class=\"areas\">" +
       areaRow("Drinking water", w.total + " litres. That is " + w.bottles2L + " two-litre bottles.", ["water"]) +
@@ -286,7 +330,7 @@
       "</ul>" +
       (CONFIG.showCost ? '<div class="cost"><span>' + miss.length + " items still to get<br><span class=\"small\">Guide price. Your basket shows the exact total.</span></span><b>about £" + cost + "</b></div>"
                        : '<p><strong>' + miss.length + " items still to get.</strong></p>") +
-      (basketUrl(miss) ? '<div class="noprint stack" id="basket-btns">' + basketBtn("Add it all to my Amazon basket", miss) + "</div>" +
+      (basketUrl(miss) ? choices +
         '<p class="small"><strong>What happens next:</strong> Amazon opens and shows the items. Tap its yellow <strong>Add to basket</strong> button to confirm. Amazon always asks this; we cannot skip it for you.</p><p class="small">You check the basket, remove anything you do not want, and pay Amazon as usual. Ad: we earn a commission on qualifying purchases. It does not change what you pay.</p><p class="small"><strong>If Amazon says an item is unavailable,</strong> it leaves that item out and names it on its page. Everything else still goes in. Use the detailed list below to pick a substitute.</p>' + leftOut(miss)
         : '<p class="small">One-tap ordering is being switched on. For now, open the detailed list below.</p>') + "</div>";
 
@@ -303,8 +347,13 @@
 
     h += '<div class="card stack noprint"><h2>Three days is the minimum. What about seven?</h2>' +
       "<p>Three days is what the government asks of every home. Its own worst-case plan for a national power failure allows up to <strong>seven days</strong> to get everyone back on, with water, phones, fuel and gas all affected.</p>" +
-      "<p>A week without power is a different problem. Your seven-day plan is built for " + who() + ".</p>" +
-      '<button class="btn" type="button" id="see-seven">See your 7-day plan</button></div>';
+      "<p>A week without power is a different problem. Your seven-day plan is built for " + who() + ". This is what each day covers:</p>" +
+      '<ol class="days" id="seven-preview"><li>Decide the toilet plan and fill every container</li><li>The fridge decision, and one warm room</li><li>The freezer has thawed: first stocktake</li>' +
+      "<li>Halfway: washing, rubbish and neighbours</li><li>The battery check</li><li>Stay or go?</li><li>When the power comes back</li></ol>" +
+      "<p>The full plan gives the actions for each day, a seven-day menu from your tins, your water ration and your battery budget.</p>" +
+      (canSell() ? '<span id="seven-pay">' + payBtn("Unlock my 7-day plan, " + CONFIG.price) + "</span>" +
+          '<p class="small">One payment of ' + CONFIG.price + ", including VAT. It unlocks your whole Household Pack: the 3-day manual and the 7-day plan, with a 7-day Amazon order to match.</p>"
+        : '<button class="btn" type="button" id="see-seven">' + (unlocked() ? "Open my 7-day plan" : "Get the full 7-day plan") + "</button>") + "</div>";
 
     h += '<div class="card stack noprint"><h2>Buying the kit is the easy half</h2>' +
       "<p><strong>Picture it.</strong> It is 6pm in January and the power has just gone. Your box is in the cupboard. Now:</p>" +
@@ -334,11 +383,16 @@
     $("view-list").innerHTML = h;
 
     var op = $("open-plan"); if (op) op.addEventListener("click", function () { go("plan"); });
-    $("see-seven").addEventListener("click", function () {
+    var ss = $("see-seven"); if (ss) ss.addEventListener("click", function () {
       if (unlocked()) { go("plan"); packTab("seven"); }
       else $("pack-offer").scrollIntoView({ block: "start" });
     });
+    var sp = $("seven-pay"); if (sp) sp.addEventListener("click", function () { store("bb_route", "seven"); });
     $("back-quiz").addEventListener("click", startQuiz);
+    [].forEach.call($("view-list").querySelectorAll("a.kit-link"), function (el) {
+      el.addEventListener("click", function () { kitDone(el.getAttribute("data-pack") === "1"); });
+    });
+    var pv = $("preview-seven"); if (pv) pv.addEventListener("click", function (e) { e.preventDefault(); $("seven-preview").parentNode.scrollIntoView({ block: "start" }); });
   }
 
   /* ---- Household Pack ---- */
@@ -736,8 +790,12 @@
       '<ul class="items"><li><div class="qty">' + top.litres + '<small>litres more</small></div><div><strong>Still bottled water</strong><span class="note">Seven days needs ' + s7.water.total + " litres; your three-day kit has " + r.water.total + ", so you need at least " + top.litres + " more. The product we link to is sold as three 5-litre bottles, so the basket adds " + (Math.ceil(top.bottles5L / 3) * 15) + " litres. The extra is deliberate rounding up.</span></div></li>" +
       top.items.map(row).join("") + "</ul>" +
       (CONFIG.showCost ? '<div class="cost"><span>Guide price<br><span class="small">Your basket shows the exact total.</span></span><b>about £' + guideCost(topItems) + "</b></div>" : "") +
-      '<div class="noprint stack">' + basketBtn("I have my 3-day kit: add the top-up", topItems) +
-        basketBtn("Starting from scratch: add the full 7-day kit", fullSeven) + "</div>" +
+      '<div class="noprint stack" id="seven-order"><h3>Your 7-day Amazon order</h3>' +
+        (kitTapped()
+          ? "<p><strong>You have already sent your 3-day kit to Amazon.</strong> Add the top-up:</p>" + basketBtn("Add my 7-day top-up to Amazon", topItems) +
+            "<p>Or, if you did not finish that order:</p>" + basketBtn("Add my full 7-day kit instead", fullSeven).replace(/class="btn"/, 'class="btn ghost"')
+          : "<p><strong>Not ordered yet?</strong> This is everything for seven days in one go:</p>" + basketBtn("Add my full 7-day kit to Amazon", fullSeven) +
+            "<p>Already have your 3-day kit? Add only what is missing:</p>" + basketBtn("Add my 7-day top-up", topItems).replace(/class="btn"/, 'class="btn ghost"')) + "</div>" +
       '<p class="small">Ad: we earn a commission from Amazon on qualifying purchases.</p>', true);
     var c7 = [s7.water.total + " litres of bottled water in total"].concat(s7.food.concat(s7.kit, s7.extras).map(function (i) { return (i.qty === null ? "Seven days of " : /days/.test(i.unit || "") ? i.qty + " days of " : i.qty + " × ") + i.name.toLowerCase() + own(i); }))
       .concat(["Cash for a week in small notes and coins", "Seven days of regular medicines discussed with pharmacist or GP", "Toilet plan agreed and bags ready", "Meeting point agreed with family", "Car kept above half a tank"]);
@@ -750,7 +808,7 @@
   /* ---- Unlock with the buyer's personal Gumroad key ---- */
   function openPack() {
     var saved = store("bb_answers");
-    if (saved) { try { build(JSON.parse(saved)); go("plan"); return; } catch (e) {} }
+    if (saved) { try { build(JSON.parse(saved)); go("plan"); if (store("bb_route") === "seven") { packTab("seven"); store("bb_route", ""); } return; } catch (e) {} }
     wantPack = true; showStep(0); go("quiz");
   }
   function unlockMsg(t, bad) { var m = $("unlock-msg"); m.textContent = t; m.className = bad ? "note-box" : "small"; m.hidden = !t; }
