@@ -1,0 +1,32 @@
+# The Blackout Box
+
+> An independent UK guide that turns the government's Be Ready advice into a three-day power cut list for your household. It is not a government service. Last updated 2 December 2026.
+
+The site offers a free one-minute home check. You answer a few questions about your household (adults, children, babies, pets, nation, type of home) and get the quantities of water, food and kit the official advice implies for three days. No email is needed and nothing you enter leaves the page.
+
+A national power cut is described officially as unlikely. Ordinary power cuts from storms happen every winter. The same supplies cover both.
+
+## Key facts, with sources
+
+- The UK government's Be Ready campaign (launched 22 October 2026) asks households to be able to manage for three days. Source: https://beready.campaign.gov.uk/
+- Drinking water: 3 litres per person per day, for at least three days (9 litres per person; 36 litres for four people). Source: https://beready.campaign.gov.uk/be-informed-about-hazards/power-cuts/
+- To report a power cut call 105 (free, England, Scotland and Wales) or 03457 643643 (Northern Ireland). Same source.
+- A closed fridge stays cold for up to 4 hours; a full freezer up to 48 hours, about 24 if half full. Source: https://www.food.gov.uk/safety-hygiene/food-safety-in-a-power-cut-advice-for-consumers
+- No blackout is planned. NESO expects electricity supplies to remain secure in winter 2026/27, with a 5.9 GW operational surplus (about 9.5% above peak demand). Source: https://www.neso.energy/news/britains-electricity-supplies-expected-remain-secure-winter
+
+## Pages
+
+- [Free home check](https://theblackoutbox.co.uk/): the one-minute quiz and personalised three-day list
+- [Is a 3-day blackout planned for the UK?](https://theblackoutbox.co.uk/is-a-uk-blackout-planned.html): no; where the "three days" comes from and what NESO says
+- [UK power cut checklist](https://theblackoutbox.co.uk/power-cut-checklist.html): the government's three-day list in plain words, with a water table by household size
+- [What to do in a power cut](https://theblackoutbox.co.uk/what-to-do-in-a-power-cut.html): step by step, plus what stops working
+- [The official advice in plain words](https://theblackoutbox.co.uk/advice.html): sourced answers on food safety, heating, phones, water and who to call
+
+## Pricing
+
+- Home check and three-day list: free
+- Household Pack (printable three-day manual and seven-day plan): £7.99 including VAT, one-off
+
+## Contact
+
+hello@theblackoutbox.co.uk
